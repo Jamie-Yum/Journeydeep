@@ -389,20 +389,8 @@ if(!document.getElementById('shakeStyle')){var ss=document.createElement('style'
     var grid=document.getElementById('bookGrid');
     grid.innerHTML=seasons.map(function(s){
       var bks=groups[s]||[];
-      // 회차별 그루핑
-      var sessionOrder=[];
-      var sessionMap={};
-      bks.forEach(function(b){
-        var k=b.session||'';
-        if(!sessionMap[k]){sessionMap[k]=[];sessionOrder.push(k);}
-        sessionMap[k].push(b);
-      });
-      var inner=sessionOrder.map(function(k){
-        var cards=sessionMap[k].map(function(b){return makeCard(b);}).join('');
-        if(!k) return '<div class="book-grid-full">'+cards+'</div>';
-        return '<div class="bl-session-group"><div class="bl-session-label">'+esc(k)+'</div><div class="book-grid-full">'+cards+'</div></div>';
-      }).join('');
-      return '<div class="bl-season-group" data-season="'+s+'"><div class="bl-season-header">'+esc(s)+'</div>'+inner+'</div>';
+      var cards=bks.map(function(b){return makeCard(b);}).join('');
+      return '<div class="bl-season-group" data-season="'+s+'"><div class="bl-season-header">'+esc(s)+'</div><div class="book-grid-full">'+cards+'</div></div>';
     }).join('');
 
     var obs2=new IntersectionObserver(function(e){e.forEach(function(en){if(en.isIntersecting)en.target.classList.add('visible')});},{threshold:0.05});
