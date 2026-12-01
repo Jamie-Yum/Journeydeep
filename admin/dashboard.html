@@ -489,7 +489,7 @@ tr:hover td{background:rgba(37,99,235,.03)}
     </div>
     <!-- 알라딘 검색 -->
     <div class="card" style="margin-bottom:1.25rem">
-      <div class="card-title">🔍 알라딘으로 책 검색</div>
+      <div class="card-title">🔍 Google Books로 책 검색</div>
       <div style="display:flex;gap:.5rem;margin-bottom:.75rem">
         <input id="bk_search_q" class="form-input" placeholder="책 제목으로 검색..." style="flex:1" onkeydown="if(event.key==='Enter')searchBooks()">
         <button class="btn btn-primary" onclick="searchBooks()">검색</button>
@@ -3005,7 +3005,7 @@ async function glDelete(id) {
   loadGallery();
 }
 
-// ── Books: 알라딘 검색 ────────────────────────────────────
+// ── Books: Google Books 검색 ──────────────────────────────
 let _bkSearchItems = [];
 
 async function searchBooks() {
@@ -3017,19 +3017,22 @@ async function searchBooks() {
   grid.style.display = 'none'; grid.innerHTML = '';
 
   try {
-    const res = await fetch(`${SUPA_URL}/functions/v1/aladin-search?q=${encodeURIComponent(q)}`, {
-      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
-    });
+    const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=12&langRestrict=ko`);
     const data = await res.json();
-    _bkSearchItems = data.item || data.items || [];
+    const items = data.items || [];
+    _bkSearchItems = items.map(item => {
+      const v = item.volumeInfo || {};
+      const cover = (v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail || '').replace('http://', 'https://');
+      return { title: v.title || '', author: (v.authors || []).join(', '), cover };
+    });
     if (!_bkSearchItems.length) { msg.textContent = '검색 결과가 없어요. 직접 입력해 주세요.'; return; }
     msg.style.display = 'none';
     grid.style.display = 'grid';
     grid.innerHTML = _bkSearchItems.map((b, i) => `
       <div onclick="bkSelectFromSearch(${i})" style="cursor:pointer;border:2px solid transparent;transition:border-color .15s;padding:2px" onmouseover="this.style.borderColor='var(--ac)'" onmouseout="this.style.borderColor='transparent'">
-        <img src="${b.cover||''}" alt="${b.title}" style="width:100%;aspect-ratio:2/3;object-fit:cover;background:#e2e8f0;display:block">
+        ${b.cover ? `<img src="${b.cover}" alt="${b.title}" style="width:100%;aspect-ratio:2/3;object-fit:cover;background:#e2e8f0;display:block">` : `<div style="width:100%;aspect-ratio:2/3;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:1.5rem">📖</div>`}
         <div style="font-size:.68rem;font-weight:600;color:var(--dk);line-height:1.35;margin-top:.3rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${b.title}</div>
-        <div style="font-size:.63rem;color:var(--tl);margin-top:.1rem">${(b.author||'').split(' (')[0]}</div>
+        <div style="font-size:.63rem;color:var(--tl);margin-top:.1rem">${b.author}</div>
       </div>
     `).join('');
   } catch(e) {
@@ -3042,7 +3045,7 @@ function bkSelectFromSearch(idx) {
   if (!b) return;
   document.getElementById('bk_id').value = '';
   document.getElementById('bk_title').value = b.title || '';
-  document.getElementById('bk_author').value = (b.author || '').split(' (')[0];
+  document.getElementById('bk_author').value = b.author || '';
   document.getElementById('bk_order').value = '0';
   const recCb3 = document.getElementById('bk_recommended'); if (recCb3) recCb3.checked = false;
   _bkCoverBlob = null;
@@ -3055,19 +3058,6 @@ function bkSelectFromSearch(idx) {
   document.getElementById('bk_form_title').textContent = '선택한 책 추가';
   document.querySelector('.bk-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
   toast('시즌과 날짜를 입력한 뒤 저장해 주세요 ✓');
-
-  // 알라딘 이미지 → Supabase Storage 업로드 (백그라운드)
-  if (b.cover) {
-    fetch(`${SUPA_URL}/functions/v1/aladin-cover?url=${encodeURIComponent(b.cover)}`, {
-      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
-    }).then(r => r.json()).then(res => {
-      if (res.url) {
-        _bkCoverUrl = res.url;
-        const p = document.getElementById('bk_cover_preview');
-        if (p) { p.src = res.url; }
-      }
-    }).catch(() => {});
-  }
 }
 
 // ── Books ──────────────────────────────────────────────────
