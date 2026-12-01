@@ -380,9 +380,12 @@ if(!document.getElementById('shakeStyle')){var ss=document.createElement('style'
     }).join('');
 
     // 함께 읽은 책 — 시즌별 그룹 렌더링
+    function sessionNum(s){var m=(s||'').match(/(\d+)/);return m?parseInt(m[1]):999;}
     together.sort(function(a,b){
       var d=seasonNum(a.category||'')-seasonNum(b.category||'');
-      return d!==0?d:(a.sort_order||0)-(b.sort_order||0);
+      if(d!==0)return d;
+      var sd=sessionNum(a.session||'')-sessionNum(b.session||'');
+      return sd!==0?sd:(a.sort_order||0)-(b.sort_order||0);
     });
     var groups={};
     together.forEach(function(b){var k=b.category||'기타';if(!groups[k])groups[k]=[];groups[k].push(b);});
