@@ -373,7 +373,7 @@ if(!document.getElementById('shakeStyle')){var ss=document.createElement('style'
     function seasonNum(s){var m=(s||'').match(/(\d+)/);return m?parseInt(m[1]):999;}
     var seasons=[];
     together.forEach(function(b){var k=b.category||'기타';if(seasons.indexOf(k)===-1)seasons.push(k);});
-    seasons.sort(function(a,b){return seasonNum(a)-seasonNum(b);});
+    seasons.sort(function(a,b){return seasonNum(b)-seasonNum(a);});
     var tabsEl=document.getElementById('blTabs');
     if(tabsEl)tabsEl.innerHTML=['전체'].concat(seasons).map(function(t,i){
       return '<button class="book-tab'+(i===0?' active':'')+'" onclick="bookFilter(this,\''+t+'\')">'+t+'</button>';
