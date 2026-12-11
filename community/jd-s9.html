@@ -595,6 +595,9 @@ async function init(){
   renderNameGrid(_memberNames);
   renderGoals();
   renderTimeline();
+  // 저장된 이름 자동 복원 (이미 PIN 인증한 것으로 간주)
+  const _savedMember = localStorage.getItem('jd_member');
+  if (_savedMember && _memberNames.includes(_savedMember)) { selectName(_savedMember); }
   // 오늘 날짜 기준으로 가장 가까운 공개 회차 자동 선택
   // 1) 오늘 이후 중 가장 가까운 공개 회차
   // 2) 없으면 가장 최근 지난 공개 회차
