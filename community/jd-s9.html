@@ -36,7 +36,7 @@ body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--dk);li
 .nav-cta-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.4rem;background:var(--ac);color:#fff;text-decoration:none;border-radius:var(--r-pill);font-size:.82rem;font-weight:700;letter-spacing:.04em;font-family:'DM Sans',sans-serif;transition:all .3s;margin-left:1rem}.nav-cta-btn:hover{background:#1D58D0;transform:translateY(-1px);box-shadow:0 4px 14px rgba(45,107,228,.3)}
 
 /* ── Identity section ── */
-.identity-section{padding:6rem 1.5rem 0;text-align:center}
+.identity-section{padding:1.1rem 1.5rem 0;text-align:center}
 .identity-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);margin-bottom:.6rem}
 .identity-title{font-family:'DM Sans',sans-serif;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;color:var(--dk);margin-bottom:.4rem}
 .identity-sub{font-size:.88rem;color:var(--tl);margin-bottom:2rem}
@@ -69,7 +69,7 @@ body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--dk);li
 .pin-back{font-size:.75rem;color:var(--tl);text-align:center;margin-top:.75rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 
 /* ── Goal section ── */
-.goal-section{background:var(--wh);border-radius:var(--r);margin:2rem 1.5rem 0;box-shadow:var(--sw)}
+.goal-section{background:var(--wh);border-radius:var(--r);margin:.75rem 1.5rem 0;box-shadow:var(--sw)}
 .goal-section-inner{max-width:860px;margin:0 auto;padding:1.5rem 1.5rem}
 .goal-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem}
 .goal-header-icon{width:32px;height:32px;border-radius:50%;background:var(--ac);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:#fff;flex-shrink:0}
@@ -96,7 +96,7 @@ body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--dk);li
 .goal-item-empty{font-size:.78rem;color:var(--tl);font-style:italic}
 
 /* ── Timeline ── */
-.timeline-wrap{max-width:860px;margin:2.5rem auto 0;padding:0 1.5rem}
+.timeline-wrap{max-width:860px;margin:.6rem auto 0;padding:0 1.5rem}
 .timeline-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tl);margin-bottom:1rem}
 .timeline-track{display:flex;gap:0;align-items:flex-start;overflow-x:scroll;-webkit-overflow-scrolling:touch;touch-action:pan-x;padding-bottom:.5rem;scrollbar-width:none;background:var(--wh);border-radius:var(--r);box-shadow:var(--sw)}
 .timeline-track::-webkit-scrollbar{display:none}
@@ -330,6 +330,26 @@ body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--dk);li
 .md-ul li{margin:.25rem 0;line-height:1.8}
 .md-p{margin:.15rem 0;line-height:1.85}
 .md-br{height:.4rem}
+
+/* ── Full-height tab layout ── */
+body{height:100dvh;overflow:hidden}
+html{scroll-behavior:auto}
+.page-shell{position:fixed;top:68px;left:0;right:0;bottom:0;display:flex;flex-direction:column;overflow:hidden}
+.top-fixed{flex-shrink:0;overflow-y:auto;max-height:48vh}
+.main-tab-bar{flex-shrink:0;display:flex;background:var(--wh);border-top:1.5px solid var(--bd);border-bottom:1.5px solid var(--bd);z-index:10}
+.main-tab-btn{flex:1;padding:.52rem .3rem;border:none;border-bottom:2.5px solid transparent;background:none;font-size:.74rem;font-weight:600;color:var(--tl);cursor:pointer;font-family:'Pretendard',sans-serif;transition:color .2s,border-color .2s;white-space:nowrap;margin-bottom:-1.5px;display:flex;align-items:center;justify-content:center;gap:.3rem}
+.main-tab-btn.active{color:var(--ac);border-bottom-color:var(--ac)}
+.mtab-cnt{font-size:.6rem;background:var(--ac);color:#fff;border-radius:9px;padding:.05rem .38rem;font-weight:700;display:none;min-width:1.1rem;text-align:center}
+.mtab-cnt.show{display:inline}
+.tab-panel-area{flex:1;overflow:hidden;position:relative}
+.main-tab-panel{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;padding-bottom:3rem}
+.main-tab-panel.active{display:block}
+/* move section-body padding down */
+.section-body{padding:1rem 1.5rem 2rem}
+.section-banner{padding:1.1rem 0 0}
+.content-wrap{padding:0}
+.fm-wrap{margin:.85rem auto 0}
+.extra-blocks{margin:.5rem auto 0 !important}
 </style>
 </head><body>
 
@@ -368,11 +388,12 @@ body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--dk);li
   </div>
 </nav>
 
+<div class="page-shell">
+<div class="top-fixed">
+
 <!-- Identity -->
 <div class="identity-section">
   <div class="identity-eyebrow">JourneyDeep · Season 9</div>
-  <h1 class="identity-title">시즌 9 활동</h1>
-  <p class="identity-sub">목표, 질문, 성찰을 한 곳에서</p>
 
   <!-- 이름 선택 -->
   <div class="name-prompt" id="namePicker">
@@ -400,32 +421,6 @@ body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--dk);li
   </div>
 </div>
 
-<!-- 목표 -->
-<div class="goal-section" id="goalSection">
-  <div class="goal-section-inner">
-    <div class="goal-header">
-      <div class="goal-header-icon">🎯</div>
-      <div>
-        <div class="goal-header-title">시즌 9 목표</div>
-        <div class="goal-header-sub">이번 시즌 나의 목표를 적어보세요</div>
-      </div>
-    </div>
-    <div class="goal-my" id="goalMy">
-      <div class="goal-locked-msg" id="goalLockedMsg">이름을 선택하면 목표를 입력할 수 있어요</div>
-      <div id="goalInputWrap" style="display:none">
-        <div class="goal-row-label">시즌 목표</div>
-        <div class="goal-input-wrap">
-          <textarea id="goalInput" placeholder="이번 시즌 나의 목표를 한 문장으로..." rows="2"></textarea>
-        </div>
-        <div class="goal-row-label" style="margin-top:1rem">월별 목표</div>
-        <div id="goalMonthly" class="goal-monthly-grid"></div>
-        <button class="goal-save-btn" onclick="saveGoal()" id="goalSaveBtn" style="margin-top:1rem">저장</button>
-      </div>
-    </div>
-    <div class="goal-list" id="goalList"></div>
-  </div>
-</div>
-
 <!-- Timeline -->
 <div class="timeline-wrap">
   <div class="timeline-label">회차 선택</div>
@@ -440,81 +435,129 @@ body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--dk);li
   </div>
 </div>
 
-<!-- 발제문 / 아카이빙 -->
-<div class="extra-blocks" id="extraBlocks" style="max-width:860px;margin:.75rem auto 0;padding:0 1.5rem;display:flex;flex-direction:column;gap:.75rem">
-  <div id="block-proposal" style="display:none">
-    <div class="extra-block-hd blue"><span>📝</span><span>발제문 및 활동</span><button class="slo-open-btn" onclick="openSlideshow()">🎞 슬라이드 보기</button></div>
-    <div id="proposalList"></div>
-  </div>
-  <div id="block-archive" style="display:none">
-    <div class="extra-block-hd teal"><span>📋</span><span>아카이빙</span></div>
-    <div id="archiveList"></div>
-  </div>
+</div><!-- /top-fixed -->
+
+<!-- Tab bar -->
+<div class="main-tab-bar">
+  <button class="main-tab-btn active" id="mtab-today" onclick="switchMainTab('today')">이번 회차</button>
+  <button class="main-tab-btn" id="mtab-pre" onclick="switchMainTab('pre')">사전 질문<span class="mtab-cnt" id="mtab-pre-cnt"></span></button>
+  <button class="main-tab-btn" id="mtab-post" onclick="switchMainTab('post')">성찰<span class="mtab-cnt" id="mtab-post-cnt"></span></button>
+  <button class="main-tab-btn" id="mtab-goal" onclick="switchMainTab('goal')">목표</button>
 </div>
 
-<!-- Feeling Monster -->
-<div class="fm-wrap" id="fmWrap">
-  <div class="fm-label">오늘의 기분</div>
-  <div class="fm-row" id="fmRow"></div>
-  <div id="fmDetailBox"></div>
-  <div class="fm-others-row" id="fmOthers"></div>
-</div>
+<div class="tab-panel-area">
 
-<!-- Content -->
-<div class="content-wrap">
-
-  <!-- 모임 전 -->
-  <div class="content-section" id="sec-before">
-    <div class="section-banner">
-      <div class="section-banner-inner">
-        <div class="section-badge">모임 전</div>
-        <div class="section-title">모임 전 성찰</div>
-        <span class="section-count" id="before-count"></span>
-      </div>
+<!-- Tab: 이번 회차 -->
+<div class="main-tab-panel active" id="tab-today">
+  <!-- 발제문 / 아카이빙 -->
+  <div class="extra-blocks" id="extraBlocks" style="max-width:860px;margin:.75rem auto 0;padding:0 1.5rem;display:flex;flex-direction:column;gap:.75rem">
+    <div id="block-proposal" style="display:none">
+      <div class="extra-block-hd blue"><span>📝</span><span>발제문 및 활동</span><button class="slo-open-btn" onclick="openSlideshow()">🎞 슬라이드 보기</button></div>
+      <div id="proposalList"></div>
     </div>
-    <div class="section-body">
-      <div class="sub-tabs" id="before-tabs">
-        <button class="sub-tab active" onclick="setBeforeTab('question_book',this)">📖 책 관련 질문</button>
-        <button class="sub-tab" onclick="setBeforeTab('question_work',this)">💼 실무 관련 질문</button>
-        <button class="sub-tab" onclick="setBeforeTab('question_feeling',this)">💬 느낀 점</button>
-      </div>
-      <div class="post-box" id="qBox">
-        <span class="lock-msg">이름을 선택하면 질문을 올릴 수 있어요</span>
-        <textarea id="qInput" placeholder="이번 책을 읽으며 떠오른 질문, 함께 이야기 나누고 싶은 것을 적어주세요." rows="3"></textarea>
-        <div class="post-box-footer">
-          <button class="btn-post" onclick="postMessage()">올리기</button>
-        </div>
-      </div>
-      <div id="questionList" class="card-list"></div>
+    <div id="block-archive" style="display:none">
+      <div class="extra-block-hd teal"><span>📋</span><span>아카이빙</span></div>
+      <div id="archiveList"></div>
     </div>
   </div>
+  <!-- Feeling Monster -->
+  <div class="fm-wrap" id="fmWrap">
+    <div class="fm-label">오늘의 기분</div>
+    <div class="fm-row" id="fmRow"></div>
+    <div id="fmDetailBox"></div>
+    <div class="fm-others-row" id="fmOthers"></div>
+  </div>
+</div><!-- /tab-today -->
 
-  <!-- 모임 후 -->
-  <div class="content-section" id="sec-rp">
-    <div class="section-banner">
-      <div class="section-banner-inner">
-        <div class="section-badge">모임 후</div>
-        <div class="section-title">성찰</div>
-        <span class="section-count" id="rp-count"></span>
-      </div>
-    </div>
-    <div class="section-body">
-      <div id="refl-form-wrap" class="post-box" style="margin-bottom:1.25rem">
-        <span class="lock-msg">이름을 선택하면 성찰을 기록할 수 있어요</span>
-        <div id="refl-fields">
-          <textarea id="refl_q2" placeholder="오늘 모임에서 가장 인상 깊었던 것은?" rows="3"></textarea>
-        </div>
-        <div class="post-box-footer">
-          <button class="btn-post" onclick="postReflection()">성찰 올리기</button>
+<!-- Tab: 사전 질문 -->
+<div class="main-tab-panel" id="tab-pre">
+  <div class="content-wrap">
+    <div class="content-section" id="sec-before">
+      <div class="section-banner">
+        <div class="section-banner-inner">
+          <div class="section-badge">모임 전</div>
+          <div class="section-title">모임 전 성찰</div>
+          <span class="section-count" id="before-count"></span>
         </div>
       </div>
-      <div id="rpList" class="card-list"></div>
+      <div class="section-body">
+        <div class="sub-tabs" id="before-tabs">
+          <button class="sub-tab active" onclick="setBeforeTab('question_book',this)">📖 책 관련 질문</button>
+          <button class="sub-tab" onclick="setBeforeTab('question_work',this)">💼 실무 관련 질문</button>
+          <button class="sub-tab" onclick="setBeforeTab('question_feeling',this)">💬 느낀 점</button>
+        </div>
+        <div class="post-box" id="qBox">
+          <span class="lock-msg">이름을 선택하면 질문을 올릴 수 있어요</span>
+          <textarea id="qInput" placeholder="이번 책을 읽으며 떠오른 질문, 함께 이야기 나누고 싶은 것을 적어주세요." rows="3"></textarea>
+          <div class="post-box-footer">
+            <button class="btn-post" onclick="postMessage()">올리기</button>
+          </div>
+        </div>
+        <div id="questionList" class="card-list"></div>
+      </div>
     </div>
   </div>
+</div><!-- /tab-pre -->
 
-</div>
+<!-- Tab: 성찰 -->
+<div class="main-tab-panel" id="tab-post">
+  <div class="content-wrap">
+    <div class="content-section" id="sec-rp">
+      <div class="section-banner">
+        <div class="section-banner-inner">
+          <div class="section-badge">모임 후</div>
+          <div class="section-title">성찰</div>
+          <span class="section-count" id="rp-count"></span>
+        </div>
+      </div>
+      <div class="section-body">
+        <div id="refl-form-wrap" class="post-box" style="margin-bottom:1.25rem">
+          <span class="lock-msg">이름을 선택하면 성찰을 기록할 수 있어요</span>
+          <div id="refl-fields">
+            <textarea id="refl_q2" placeholder="오늘 모임에서 가장 인상 깊었던 것은?" rows="3"></textarea>
+          </div>
+          <div class="post-box-footer">
+            <button class="btn-post" onclick="postReflection()">성찰 올리기</button>
+          </div>
+        </div>
+        <div id="rpList" class="card-list"></div>
+      </div>
+    </div>
+  </div>
+</div><!-- /tab-post -->
 
-<footer class="footer"><p>© 2022–2026 조니딥 JourneyDeep.</p></footer>
+<!-- Tab: 목표 -->
+<div class="main-tab-panel" id="tab-goal">
+  <div class="goal-section" id="goalSection">
+    <div class="goal-section-inner">
+      <div class="goal-header">
+        <div class="goal-header-icon">🎯</div>
+        <div>
+          <div class="goal-header-title">시즌 9 목표</div>
+          <div class="goal-header-sub">이번 시즌 나의 목표를 적어보세요</div>
+        </div>
+      </div>
+      <div class="goal-my" id="goalMy">
+        <div class="goal-locked-msg" id="goalLockedMsg">이름을 선택하면 목표를 입력할 수 있어요</div>
+        <div id="goalInputWrap" style="display:none">
+          <div class="goal-row-label">시즌 목표</div>
+          <div class="goal-input-wrap">
+            <textarea id="goalInput" placeholder="이번 시즌 나의 목표를 한 문장으로..." rows="2"></textarea>
+          </div>
+          <div class="goal-row-label" style="margin-top:1rem">월별 목표</div>
+          <div id="goalMonthly" class="goal-monthly-grid"></div>
+          <button class="goal-save-btn" onclick="saveGoal()" id="goalSaveBtn" style="margin-top:1rem">저장</button>
+        </div>
+      </div>
+      <div class="goal-list" id="goalList"></div>
+    </div>
+  </div>
+</div><!-- /tab-goal -->
+
+</div><!-- /tab-panel-area -->
+</div><!-- /page-shell -->
+
+<footer class="footer" style="display:none"><p>© 2022–2026 조니딥 JourneyDeep.</p></footer>
 
 <!-- 슬라이드쇼 오버레이 -->
 <div id="slideOverlay">
@@ -539,6 +582,14 @@ let _sessions=[], _curN=1;
 let _qType='question_book';
 let _goals={}, _memberNames=[], _locks={};
 let _pinMap={}, _pendingName='';
+
+// ── 탭 전환 ────────────────────────────────────────
+function switchMainTab(tab){
+  document.querySelectorAll('.main-tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.main-tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('mtab-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
 
 // ── 초기화 ─────────────────────────────────────────
 async function init(){
@@ -893,6 +944,8 @@ async function loadMessages(){
   const questions=data.filter(m=>m.type===_qType);
   renderQuestions(questions);
   document.getElementById('before-count').textContent=data.length?`${data.length}개`:'';
+  const preCnt=document.getElementById('mtab-pre-cnt');
+  if(preCnt){preCnt.textContent=data.length||'';preCnt.classList.toggle('show',data.length>0);}
 }
 
 async function loadProposal(){
@@ -949,6 +1002,8 @@ async function loadReflections(){
   const refls=await r.json();
   const data=Array.isArray(refls)?refls:[];
   document.getElementById('rp-count').textContent=data.length?`${data.length}개`:'';
+  const postCnt=document.getElementById('mtab-post-cnt');
+  if(postCnt){postCnt.textContent=data.length||'';postCnt.classList.toggle('show',data.length>0);}
   const el=document.getElementById('rpList');
   if(!data.length){el.innerHTML='<div class="empty-note">아직 성찰이 없어요.</div>';return;}
   el.innerHTML=data.map(r=>reflCard(r)).join('');
