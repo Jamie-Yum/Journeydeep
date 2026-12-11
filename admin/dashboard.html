@@ -3022,20 +3022,14 @@ async function searchBooks() {
   grid.style.display = 'none'; grid.innerHTML = '';
 
   try {
-    const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=12&langRestrict=ko`);
-    if (res.status === 429) {
-      msg.textContent = '잠시 후 다시 시도해 주세요. (Google API 호출 한도 초과)';
-      msg.style.color = 'var(--red)';
-      return;
-    }
-    msg.style.color = '';
-    const data = await res.json();
-    const items = data.items || [];
-    _bkSearchItems = items.map(item => {
-      const v = item.volumeInfo || {};
-      const cover = (v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail || '').replace('http://', 'https://');
-      return { title: v.title || '', author: (v.authors || []).join(', '), cover };
+    const res = await fetch(`${SUPA_URL}/functions/v1/aladin-search?q=${encodeURIComponent(q)}`, {
+      headers: { 'apikey': SUPA_KEY, 'Authorization': `Bearer ${SUPA_KEY}` }
     });
+    const data = await res.json();
+    const items = data?.item || [];
+    _bkSearchItems = items.map(item => ({
+      title: item.title || '', author: item.author || '', cover: item.cover || ''
+    }));
     if (!_bkSearchItems.length) { msg.textContent = '검색 결과가 없어요. 직접 입력해 주세요.'; return; }
     msg.style.display = 'none';
     grid.style.display = 'grid';
