@@ -28,7 +28,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;o
 /* Main */
 .main{padding:3rem 2.5rem;max-width:1280px;margin:0 auto}
 .panel{display:none}.panel.on{display:block}
-.section-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:2rem}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.1rem}
 .section-head-left .eyebrow{font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:700;color:var(--ac);letter-spacing:.18em;text-transform:uppercase;margin-bottom:.35rem;display:flex;align-items:center;gap:.4rem}
 .section-head-left .eyebrow::before{content:'';width:7px;height:7px;background:var(--ac);flex-shrink:0}
 .section-head-left h2{font-family:'DM Sans',sans-serif;font-size:1.6rem;font-weight:700;color:var(--dk);letter-spacing:-.03em;margin:0}
@@ -637,7 +637,7 @@ tr:hover td{background:rgba(37,99,235,.02)}
       <div class="page-sub">메뉴 이름을 변경하거나 숨길 수 있어요. 변경 즉시 모든 페이지에 반영돼요.</div>
     </div>
     <div style="max-width:520px">
-      <div id="navcfg-list" style="display:flex;flex-direction:column;gap:.75rem;margin-bottom:1.5rem"></div>
+      <div id="navcfg-list" style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.25rem;max-height:65vh;overflow-y:auto;padding-right:.25rem"></div>
       <button onclick="saveNavConfig()" style="padding:.6rem 1.75rem;background:var(--ac);color:#fff;border:none;font-size:.85rem;font-weight:700;cursor:pointer;font-family:'Pretendard',sans-serif">저장하기</button>
       <span id="navcfg-msg" style="margin-left:1rem;font-size:.82rem;color:var(--tl)"></span>
     </div>
@@ -892,7 +892,7 @@ tr:hover td{background:rgba(37,99,235,.02)}
       </div>
       <div id="gl_season_tabs" style="display:flex;gap:0;border-bottom:1px solid var(--be);overflow-x:auto;padding-bottom:0"></div>
       <div id="gl_session_tabs" style="display:none;gap:0;border-bottom:1px solid var(--be);margin-bottom:1.25rem;overflow-x:auto;padding-bottom:0;padding-top:.1rem;background:var(--surface2)"></div>
-      <div id="gl_grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem">
+      <div id="gl_grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;max-height:60vh;overflow-y:auto;padding-right:.25rem">
         <div style="color:var(--tl);font-size:.88rem">불러오는 중...</div>
       </div>
     </div>
@@ -1174,8 +1174,9 @@ async function loadSlidePanel() {
 
   if (!sessions.length) { grid.innerHTML = '<div style="color:var(--tl)">회차 데이터가 없어요.</div>'; return; }
 
-  grid.innerHTML = sessions.map(s => {
-    const has = hasProposal.has(s.n);
+  grid.innerHTML = sessions.map((s, i) => {
+    const idx = i + 1;
+    const has = hasProposal.has(String(idx)) || hasProposal.has(s.n);
     const bookTitle = bookMap[s.n] || '(도서 미입력)';
     return `<div class="slide-card">
       <div>
@@ -1187,7 +1188,7 @@ async function loadSlidePanel() {
         <span class="slide-status ${has?'has':'none'}">${has?'✓ 발제문 있음':'발제문 없음'}</span>
       </div>
       <div class="slide-card-actions">
-        ${has ? `<button class="mn-btn" onclick="openSS(${s.n},'${esc(bookTitle)}')">▶ 띄우기</button>` : `<button class="mn-btn ghost" disabled style="opacity:.4">발제문 없음</button>`}
+        ${has ? `<button class="mn-btn" onclick="openSS(${idx},'${esc(bookTitle)}')">▶ 띄우기</button>` : `<button class="mn-btn ghost" disabled style="opacity:.4">발제문 없음</button>`}
       </div>
     </div>`;
   }).join('');
