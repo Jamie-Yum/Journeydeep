@@ -1101,6 +1101,30 @@ document.addEventListener('click',function(e){
 
 init();
 
+// ── 로고 길게 누르기 → 관리자 ──────────────────────
+(function(){
+  const logo=document.querySelector('.nav-logo');
+  if(!logo)return;
+  let timer=null, fired=false;
+  function start(e){
+    fired=false;
+    timer=setTimeout(()=>{
+      fired=true;
+      logo.style.opacity='.4';
+      setTimeout(()=>logo.style.opacity='',300);
+      window.location.href='../admin/dashboard.html';
+    },1500);
+  }
+  function cancel(){ clearTimeout(timer); timer=null; }
+  logo.addEventListener('mousedown',start);
+  logo.addEventListener('touchstart',start,{passive:true});
+  logo.addEventListener('mouseup',cancel);
+  logo.addEventListener('mouseleave',cancel);
+  logo.addEventListener('touchend',cancel);
+  logo.addEventListener('touchcancel',cancel);
+  logo.addEventListener('click',e=>{ if(fired) e.preventDefault(); });
+})();
+
 // ── Feeling Monster ──────────────────────────────────
 const MOODS=[
   {id:'excited', label:'신남', color:'#F5B84C', light:'#FEF3C7', desc:'에너지가 넘치고 뭔가 하고 싶은 기분이에요!',
