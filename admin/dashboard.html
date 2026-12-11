@@ -3158,26 +3158,25 @@ async function loadBooks() {
         </div>
       </div>`;
 
-    // 추천책/전체는 그루핑 없이 flat
-    const useGrouping = !['추천책','추천 저자','전체'].includes(_bkActiveFilter);
-    if (!useGrouping) {
-      list.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.6rem">${sorted.map(makeBookCard).join('')}</div>`;
-    } else {
-      // 회차별 그루핑
-      const sessionOrder = [], sessionMap = {};
+    const GRID = `display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem`;
+    if (_bkActiveFilter === '전체') {
+      // 시즌별 그루핑 (아카이브 스타일)
+      const seasonOrder = [], seasonMap = {};
       sorted.forEach(b => {
-        const k = b.session || '';
-        if (!sessionMap[k]) { sessionMap[k] = []; sessionOrder.push(k); }
-        sessionMap[k].push(b);
+        const k = b.is_recommended ? '⭐ 추천책' : (b.category || '기타');
+        if (!seasonMap[k]) { seasonMap[k] = []; seasonOrder.push(k); }
+        seasonMap[k].push(b);
       });
-      list.innerHTML = sessionOrder.map(k => {
-        const cards = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.6rem">${sessionMap[k].map(makeBookCard).join('')}</div>`;
-        if (!k) return cards;
-        return `<div style="margin-bottom:.75rem">
-          <div style="font-size:.7rem;font-weight:700;color:var(--ac);letter-spacing:.06em;padding:.3rem 0;margin-bottom:.4rem;border-bottom:1px solid var(--bd)">${k}</div>
-          ${cards}
-        </div>`;
-      }).join('');
+      list.innerHTML = seasonOrder.map(k => `
+        <div style="margin-bottom:1.25rem">
+          <div style="font-size:.78rem;font-weight:700;color:var(--ts);letter-spacing:.04em;padding:.4rem 0;margin-bottom:.6rem;border-bottom:2px solid var(--be)">${k}</div>
+          <div style="${GRID}">${seasonMap[k].map(makeBookCard).join('')}</div>
+        </div>`).join('');
+    } else if (['추천책','추천 저자'].includes(_bkActiveFilter)) {
+      list.innerHTML = `<div style="${GRID}">${sorted.map(makeBookCard).join('')}</div>`;
+    } else {
+      // 특정 시즌: 회차 순 flat 그리드
+      list.innerHTML = `<div style="${GRID}">${sorted.map(makeBookCard).join('')}</div>`;
     }
   }
 
