@@ -3118,7 +3118,7 @@ async function loadBooks() {
     if (!tabsEl) return;
     const all = ['전체', ...seasons, '추천책', '추천 저자'];
     tabsEl.innerHTML = all.map(t =>
-      `<button onclick="window._bkSetFilter('${t}')" data-bktab="${t}" style="padding:.2rem .55rem;font-size:.72rem;font-weight:600;border:1px solid var(--be);cursor:pointer;background:${t===_bkActiveFilter?'var(--ac)':'var(--bg)'};color:${t===_bkActiveFilter?'#fff':'var(--ts)'}">${t}</button>`
+      `<button onclick="window._bkSetFilter('${t}')" data-bktab="${t}" style="padding:.38rem 1rem;font-size:.8rem;font-weight:600;border:1.5px solid ${t===_bkActiveFilter?'var(--ac)':'rgba(100,116,139,.2)'};border-radius:var(--r-pill);cursor:pointer;background:${t===_bkActiveFilter?'var(--ac)':'transparent'};color:${t===_bkActiveFilter?'#fff':'var(--tl)'};font-family:'DM Sans',sans-serif;transition:all .2s;letter-spacing:.01em">${t}</button>`
     ).join('');
   }
 
@@ -3142,21 +3142,21 @@ async function loadBooks() {
       return sa - sb;
     });
     const makeBookCard = b => `
-      <div style="border:1px solid rgba(100,116,139,.2);background:var(--bg);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;" onclick='editBook(${JSON.stringify(b).replace(/'/g,"&#39;")})'>
+      <div style="border:1px solid rgba(100,116,139,.1);background:var(--wh);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;border-radius:var(--r-sm);box-shadow:0 2px 10px rgba(26,26,46,.07);transition:all .22s" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(26,26,46,.13)'" onmouseout="this.style.transform='';this.style.boxShadow='0 2px 10px rgba(26,26,46,.07)'" onclick='editBook(${JSON.stringify(b).replace(/'/g,"&#39;")})'>
         ${b.cover_url && b.cover_url.startsWith('http')
-          ? `<img src="${b.cover_url}" style="width:100%;aspect-ratio:2/3;object-fit:cover;display:block;">`
-          : `<div style="width:100%;aspect-ratio:2/3;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--tl);font-size:18px;">📖</div>`}
-        <div style="padding:5px 7px 3px;flex:1">
-          <div style="font-weight:600;font-size:11px;line-height:1.3;">${b.title}</div>
-          ${b.author ? `<div style="font-size:10px;color:var(--tl);margin-top:2px;">${b.author}</div>` : ''}
-          <div style="font-size:9px;margin-top:2px;${b.is_recommended?'color:#e07;':'color:var(--accent)'}">
+          ? `<img src="${b.cover_url}" style="width:100%;aspect-ratio:2/3;object-fit:cover;display:block;border-radius:var(--r-sm) var(--r-sm) 0 0;">`
+          : `<div style="width:100%;aspect-ratio:2/3;background:linear-gradient(135deg,var(--be),var(--sa));display:flex;align-items:center;justify-content:center;color:var(--tl);font-size:18px;border-radius:var(--r-sm) var(--r-sm) 0 0;">📖</div>`}
+        <div style="padding:6px 8px 4px;flex:1">
+          <div style="font-weight:600;font-size:11px;line-height:1.3;color:var(--dk);font-family:'DM Sans',sans-serif">${b.title}</div>
+          ${b.author ? `<div style="font-size:10px;color:var(--ac);margin-top:2px;">${b.author}</div>` : ''}
+          <div style="font-size:9px;margin-top:2px;${b.is_recommended?'color:#e07;':'color:var(--tl)'}">
             ${b.is_recommended ? '⭐ 추천책' : (b.category||'') + (b.session ? ' · ' + b.session : '')}
           </div>
         </div>
-        <div style="padding:3px 5px 5px;display:flex;gap:3px;">
-          <button style="flex:1;font-size:9px;padding:2px 0;border:1px solid var(--border);background:none;cursor:pointer;color:var(--ts)" onclick='event.stopPropagation();editBook(${JSON.stringify(b).replace(/'/g,"&#39;")})'>수정</button>
-          <button style="flex:1;font-size:9px;padding:2px 0;border:1px solid var(--border);background:none;cursor:pointer;color:#2563eb" onclick='event.stopPropagation();openBookCard(${JSON.stringify(b).replace(/'/g,"&#39;")})'>카드</button>
-          <button style="flex:1;font-size:9px;padding:2px 0;border:1px solid var(--border);background:none;cursor:pointer;color:var(--danger)" onclick='event.stopPropagation();deleteBook(${b.id})'>삭제</button>
+        <div style="padding:4px 6px 6px;display:flex;gap:3px;">
+          <button style="flex:1;font-size:9px;padding:3px 0;border:1px solid rgba(100,116,139,.2);border-radius:4px;background:none;cursor:pointer;color:var(--ts);font-family:'DM Sans',sans-serif" onclick='event.stopPropagation();editBook(${JSON.stringify(b).replace(/'/g,"&#39;")})'>수정</button>
+          <button style="flex:1;font-size:9px;padding:3px 0;border:1px solid rgba(37,99,235,.25);border-radius:4px;background:none;cursor:pointer;color:var(--ac);font-family:'DM Sans',sans-serif" onclick='event.stopPropagation();openBookCard(${JSON.stringify(b).replace(/'/g,"&#39;")})'>카드</button>
+          <button style="flex:1;font-size:9px;padding:3px 0;border:1px solid rgba(239,68,68,.25);border-radius:4px;background:none;cursor:pointer;color:var(--red);font-family:'DM Sans',sans-serif" onclick='event.stopPropagation();deleteBook(${b.id})'>삭제</button>
         </div>
       </div>`;
 
