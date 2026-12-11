@@ -1158,29 +1158,36 @@ let _ssSlides = [], _ssIdx = 0;
 async function loadSlidePanel() {
   const grid = document.getElementById('slide-grid');
   grid.innerHTML = '<div style="color:var(--tl);font-size:.88rem">불러오는 중...</div>';
-  // 회차 목록
-  const r1 = await fetch(`${SUPA_URL}/rest/v1/JD_S9_sessions?select=session_n,date,book,visible&order=session_n.asc`, {headers: SUPA_HEADERS});
-  const sessions = await r1.json();
-  // 발제문 보유 여부
-  const r2 = await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?select=session_n&type=eq.proposal&season=eq.시즌 9`, {headers: SUPA_HEADERS});
-  const proposals = await r2.json();
+  const H = {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY};
+  const [progRes, booksRes, propRes] = await Promise.all([
+    fetch(`${SUPA_URL}/rest/v1/JD_programs?badge=eq.시즌 9&select=sessions`, {headers:H}),
+    fetch(`${SUPA_URL}/rest/v1/JD_books?category=eq.시즌 9&is_recommended=eq.false&select=title,session&order=sort_order.asc`, {headers:H}),
+    fetch(`${SUPA_URL}/rest/v1/JD_session_messages?select=session_n&type=eq.proposal&season=eq.${encodeURIComponent('시즌 9')}`, {headers:H})
+  ]);
+  const progs = await progRes.json();
+  const books = await booksRes.json();
+  const proposals = await propRes.json();
+  const sessions = progs[0]?.sessions || [];
   const hasProposal = new Set((proposals||[]).map(p=>p.session_n));
+  const bookMap = {};
+  (books||[]).forEach(b => { if (!bookMap[b.session]) bookMap[b.session] = b.title; });
 
-  if (!sessions?.length) { grid.innerHTML = '<div style="color:var(--tl)">회차 데이터가 없어요.</div>'; return; }
+  if (!sessions.length) { grid.innerHTML = '<div style="color:var(--tl)">회차 데이터가 없어요.</div>'; return; }
 
   grid.innerHTML = sessions.map(s => {
-    const has = hasProposal.has(s.session_n);
+    const has = hasProposal.has(s.n);
+    const bookTitle = bookMap[s.n] || '(도서 미입력)';
     return `<div class="slide-card">
       <div>
-        <div class="slide-card-num">SESSION ${s.session_n}</div>
-        <div class="slide-card-title">${esc(s.book||'(도서 미입력)')}</div>
-        <div class="slide-card-meta">${s.date||'날짜 미입력'}</div>
+        <div class="slide-card-num">SESSION ${s.n}</div>
+        <div class="slide-card-title">${esc(bookTitle)}</div>
+        <div class="slide-card-meta">${s.d||'날짜 미입력'}</div>
       </div>
       <div>
         <span class="slide-status ${has?'has':'none'}">${has?'✓ 발제문 있음':'발제문 없음'}</span>
       </div>
       <div class="slide-card-actions">
-        ${has ? `<button class="mn-btn" onclick="openSS(${s.session_n},'${esc(s.book||'')}')">▶ 띄우기</button>` : `<button class="mn-btn ghost" disabled style="opacity:.4">발제문 없음</button>`}
+        ${has ? `<button class="mn-btn" onclick="openSS(${s.n},'${esc(bookTitle)}')">▶ 띄우기</button>` : `<button class="mn-btn ghost" disabled style="opacity:.4">발제문 없음</button>`}
       </div>
     </div>`;
   }).join('');
@@ -1193,7 +1200,7 @@ async function openSS(sessionN, bookTitle) {
   overlay.classList.add('open');
   document.addEventListener('keydown', ssKey);
 
-  const r = await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?type=eq.proposal&season=eq.시즌 9&session_n=eq.${sessionN}&select=content`, {headers: SUPA_HEADERS});
+  const r = await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?type=eq.proposal&season=eq.${encodeURIComponent('시즌 9')}&session_n=eq.${sessionN}&select=content`, {headers: SUPA_HEADERS});
   const data = await r.json();
   if (!data?.length) {
     document.getElementById('ssStage').innerHTML = '<div style="color:rgba(255,255,255,.4)">발제문이 없어요.</div>';
@@ -3185,7 +3192,7 @@ async function searchBooks() {
   grid.style.display = 'none'; grid.innerHTML = '';
 
   try {
-    const res = await fetch(`${SUPA_URL}/functions/v1/book-search?q=${encodeURIComponent(q)}`, {
+    const res = await fetch(`${SUPA_URL}/functions/v1/aladin-search?q=${encodeURIComponent(q)}`, {
       headers: { 'apikey': SUPA_KEY, 'Authorization': `Bearer ${SUPA_KEY}` }
     });
     const data = await res.json();
@@ -4637,7 +4644,7 @@ async function bsmSearch() {
   msg.textContent = '검색 중…'; msg.style.display = 'block';
   grid.style.display = 'none'; grid.innerHTML = '';
   try {
-    const res = await fetch(`${SUPA_URL}/functions/v1/book-search?q=${encodeURIComponent(q)}`, {
+    const res = await fetch(`${SUPA_URL}/functions/v1/aladin-search?q=${encodeURIComponent(q)}`, {
       headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
     });
     const data = await res.json();
