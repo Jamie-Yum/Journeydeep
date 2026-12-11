@@ -3010,16 +3010,25 @@ async function glDelete(id) {
 // ── Books: Google Books 검색 ──────────────────────────────
 let _bkSearchItems = [];
 
+let _bkSearching = false;
 async function searchBooks() {
+  if (_bkSearching) return;
   const q = document.getElementById('bk_search_q').value.trim();
   if (!q) { toast('검색어를 입력해 주세요.', true); return; }
   const msg = document.getElementById('bk_search_msg');
   const grid = document.getElementById('bk_results_grid');
-  msg.textContent = '검색 중...'; msg.style.display = 'block';
+  _bkSearching = true;
+  msg.textContent = '검색 중...'; msg.style.display = 'block'; msg.style.color = '';
   grid.style.display = 'none'; grid.innerHTML = '';
 
   try {
     const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=12&langRestrict=ko`);
+    if (res.status === 429) {
+      msg.textContent = '잠시 후 다시 시도해 주세요. (Google API 호출 한도 초과)';
+      msg.style.color = 'var(--red)';
+      return;
+    }
+    msg.style.color = '';
     const data = await res.json();
     const items = data.items || [];
     _bkSearchItems = items.map(item => {
@@ -3039,6 +3048,9 @@ async function searchBooks() {
     `).join('');
   } catch(e) {
     msg.textContent = '검색 오류가 발생했어요.';
+    msg.style.color = 'var(--red)';
+  } finally {
+    _bkSearching = false;
   }
 }
 
