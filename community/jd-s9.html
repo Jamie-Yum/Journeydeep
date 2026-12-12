@@ -350,6 +350,27 @@ html{scroll-behavior:auto}
 .content-wrap{padding:0}
 .fm-wrap{margin:.85rem auto 0}
 .extra-blocks{margin:.5rem auto 0 !important}
+
+/* ── Inline Slider ── */
+.isl-wrap{max-width:860px;margin:.85rem auto 0;padding:0 1.5rem}
+.isl-track{position:relative;overflow:hidden;border-radius:var(--r);background:var(--wh);box-shadow:var(--sw)}
+.isl-card{display:none;padding:2rem 2.25rem 2.5rem;min-height:160px;flex-direction:column;justify-content:center}
+.isl-card.active{display:flex}
+.isl-card-eyebrow{font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);margin-bottom:.7rem}
+.isl-card-text{font-size:1.15rem;font-weight:700;color:var(--dk);line-height:1.6;word-break:keep-all}
+.isl-card-sub{font-size:.82rem;color:var(--tl);line-height:1.75;margin-top:.85rem}
+.isl-card-sub ul{padding-left:1.1rem}
+.isl-card-sub li{margin:.25rem 0}
+.isl-card-sub blockquote{border-left:3px solid var(--ac);padding:.3rem 0 .3rem .75rem;color:var(--ac);font-style:italic;margin:.5rem 0;font-size:.8rem}
+.isl-card-q{font-size:1.1rem;font-weight:700;color:var(--ac);line-height:1.6;word-break:keep-all}
+.isl-card-q-badge{display:inline-block;font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:rgba(45,107,228,.1);color:var(--ac);border-radius:var(--r-pill);padding:.18rem .65rem;margin-bottom:.65rem}
+.isl-footer{display:flex;align-items:center;justify-content:space-between;padding:.7rem 0 .2rem}
+.isl-btn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--bd);background:var(--wh);color:var(--ts);cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.isl-btn:hover:not(:disabled){background:var(--ac);border-color:var(--ac);color:#fff}
+.isl-btn:disabled{opacity:.25;cursor:not-allowed}
+.isl-dots{display:flex;gap:.4rem;align-items:center}
+.isl-dot{width:5px;height:5px;border-radius:50%;background:var(--bd);cursor:pointer;transition:all .3s}
+.isl-dot.active{width:14px;border-radius:3px;background:var(--ac)}
 </style>
 </head><body>
 
@@ -449,10 +470,23 @@ html{scroll-behavior:auto}
 
 <!-- Tab: 이번 회차 -->
 <div class="main-tab-panel active" id="tab-today">
-  <!-- 발제문 / 아카이빙 -->
+  <!-- 인라인 슬라이더 -->
+  <div id="inlineSlider" style="display:none">
+    <div class="isl-wrap">
+      <div class="isl-track" id="islTrack"></div>
+      <div class="isl-footer">
+        <button class="isl-btn" id="islPrev" onclick="islGo(-1)" disabled>←</button>
+        <div class="isl-dots" id="islDots"></div>
+        <button class="isl-btn" id="islNext" onclick="islGo(1)">→</button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:.5rem">
+      <button class="slo-open-btn" onclick="openSlideshow()" style="margin:0 auto">🎞 전체 슬라이드 보기</button>
+    </div>
+  </div>
+  <!-- 발제문 없을 때 fallback -->
   <div class="extra-blocks" id="extraBlocks" style="max-width:860px;margin:.75rem auto 0;padding:0 1.5rem;display:flex;flex-direction:column;gap:.75rem">
     <div id="block-proposal" style="display:none">
-      <div class="extra-block-hd blue"><span>📝</span><span>발제문 및 활동</span><button class="slo-open-btn" onclick="openSlideshow()">🎞 슬라이드 보기</button></div>
       <div id="proposalList"></div>
     </div>
     <div id="block-archive" style="display:none">
@@ -589,6 +623,58 @@ function switchMainTab(tab){
   document.querySelectorAll('.main-tab-panel').forEach(p=>p.classList.remove('active'));
   document.getElementById('mtab-'+tab).classList.add('active');
   document.getElementById('tab-'+tab).classList.add('active');
+}
+
+// ── 인라인 슬라이더 ─────────────────────────────────
+let _islCards=[], _islCur=0;
+function buildInlineSlider(proposalHtml){
+  const track=document.getElementById('islTrack');
+  const dotsEl=document.getElementById('islDots');
+  if(!track)return;
+  track.innerHTML=''; dotsEl.innerHTML=''; _islCards=[]; _islCur=0;
+
+  const parser=new DOMParser();
+  const doc=parser.parseFromString(proposalHtml,'text/html');
+  const slides=[];
+  let curTitle='', curContent='';
+  function flush(){if(curTitle||curContent.trim()){slides.push({type:'section',title:curTitle,content:curContent});curTitle='';curContent='';}}
+  Array.from(doc.body.children).forEach(el=>{
+    if(el.dataset&&el.dataset.qfmt){flush();slides.push({type:'question',text:el.textContent.trim()});}
+    else if(el.tagName==='H3'){flush();curTitle=el.textContent.trim();}
+    else{curContent+=el.outerHTML;}
+  });
+  flush();
+
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.className='isl-card'+(i===0?' active':'');
+    if(s.type==='question'){
+      card.innerHTML=`<div class="isl-card-q-badge">💬 토론 질문</div><div class="isl-card-q">${s.text}</div>`;
+    } else {
+      card.innerHTML=`${s.title?`<div class="isl-card-eyebrow">${s.title}</div>`:''}${s.content?`<div class="isl-card-sub">${s.content}</div>`:''}`;
+    }
+    track.appendChild(card);
+    _islCards.push(card);
+    const dot=document.createElement('div');
+    dot.className='isl-dot'+(i===0?' active':'');
+    dot.onclick=()=>islGoTo(i);
+    dotsEl.appendChild(dot);
+  });
+  document.getElementById('inlineSlider').style.display='block';
+  islUpdateUI();
+}
+function islGoTo(n){
+  _islCards[_islCur].classList.remove('active');
+  document.querySelectorAll('#islDots .isl-dot')[_islCur].classList.remove('active');
+  _islCur=Math.max(0,Math.min(n,_islCards.length-1));
+  _islCards[_islCur].classList.add('active');
+  document.querySelectorAll('#islDots .isl-dot')[_islCur].classList.add('active');
+  islUpdateUI();
+}
+function islGo(d){islGoTo(_islCur+d);}
+function islUpdateUI(){
+  document.getElementById('islPrev').disabled=_islCur===0;
+  document.getElementById('islNext').disabled=_islCur===_islCards.length-1;
 }
 
 // ── 초기화 ─────────────────────────────────────────
@@ -953,8 +1039,12 @@ async function loadProposal(){
   const data=await r.json();
   const el=document.getElementById('proposalList');
   if(!el)return;
-  if(!Array.isArray(data)||!data.length){el.innerHTML='<div class="empty-note">아직 발제문 및 활동 내용이 없어요.</div>';return;}
-  el.innerHTML=data.map(m=>`<div class="cnt-card blue">
+  if(!Array.isArray(data)||!data.length){return;}
+  document.getElementById('block-proposal').style.display='';
+  // 인라인 슬라이더로 첫 번째 발제문 표시
+  buildInlineSlider(data[0].content);
+  // 나머지 raw 렌더는 숨겨둠 (전체 슬라이드쇼 fallback용)
+  el.innerHTML=data.map(m=>`<div class="cnt-card blue" style="display:none">
     <div class="md-body">${renderContent(m.content)}</div>
   </div>`).join('');
 }
