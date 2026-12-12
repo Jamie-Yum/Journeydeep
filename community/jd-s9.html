@@ -344,6 +344,8 @@ html{scroll-behavior:auto}
 .tab-panel-area{flex:1;overflow:hidden;position:relative}
 .main-tab-panel{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;padding-bottom:3rem}
 .main-tab-panel.active{display:block}
+#tab-today{padding-bottom:0;overflow:hidden}
+#tab-today.active{display:flex;flex-direction:column}
 /* move section-body padding down */
 .section-body{padding:1rem 1.5rem 2rem}
 .section-banner{padding:1.1rem 0 0}
@@ -352,23 +354,24 @@ html{scroll-behavior:auto}
 .extra-blocks{margin:.5rem auto 0 !important}
 
 /* ── Inline Slider ── */
-.isl-wrap{max-width:860px;margin:.85rem auto 0;padding:0 1.5rem}
-.isl-track{position:relative;overflow:hidden;border-radius:var(--r);background:var(--wh);box-shadow:var(--sw)}
-.isl-card{display:none;padding:2rem 2.25rem 2.5rem;min-height:160px;flex-direction:column;justify-content:center}
+#inlineSlider{display:flex;flex-direction:column;height:100%;padding:.75rem 1.5rem .5rem;box-sizing:border-box}
+.isl-wrap{flex:1;display:flex;flex-direction:column;min-height:0}
+.isl-track{position:relative;flex:1;overflow:hidden;border-radius:var(--r);background:var(--wh);box-shadow:var(--sw)}
+.isl-card{position:absolute;inset:0;display:none;padding:2.5rem 3rem;flex-direction:column;justify-content:center;overflow-y:auto}
 .isl-card.active{display:flex}
-.isl-card-eyebrow{font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);margin-bottom:.7rem}
-.isl-card-text{font-size:1.15rem;font-weight:700;color:var(--dk);line-height:1.6;word-break:keep-all}
-.isl-card-sub{font-size:.82rem;color:var(--tl);line-height:1.75;margin-top:.85rem}
-.isl-card-sub ul{padding-left:1.1rem}
-.isl-card-sub li{margin:.25rem 0}
-.isl-card-sub blockquote{border-left:3px solid var(--ac);padding:.3rem 0 .3rem .75rem;color:var(--ac);font-style:italic;margin:.5rem 0;font-size:.8rem}
-.isl-card-q{font-size:1.1rem;font-weight:700;color:var(--ac);line-height:1.6;word-break:keep-all}
-.isl-card-q-badge{display:inline-block;font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:rgba(45,107,228,.1);color:var(--ac);border-radius:var(--r-pill);padding:.18rem .65rem;margin-bottom:.65rem}
-.isl-footer{display:flex;align-items:center;justify-content:space-between;padding:.7rem 0 .2rem}
-.isl-btn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--bd);background:var(--wh);color:var(--ts);cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.isl-card-eyebrow{font-size:.65rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);margin-bottom:.85rem;flex-shrink:0}
+.isl-card-sub{font-size:.88rem;color:var(--ts);line-height:1.85;overflow-y:auto}
+.isl-card-sub ul{padding-left:1.2rem}
+.isl-card-sub li{margin:.3rem 0}
+.isl-card-sub blockquote{border-left:3px solid var(--ac);padding:.35rem 0 .35rem .85rem;color:var(--ac);font-style:italic;margin:.65rem 0;font-size:.83rem}
+.isl-card-sub strong{color:var(--dk)}
+.isl-card-q{font-size:1.3rem;font-weight:700;color:var(--ac);line-height:1.6;word-break:keep-all}
+.isl-card-q-badge{display:inline-block;font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:rgba(45,107,228,.1);color:var(--ac);border-radius:var(--r-pill);padding:.2rem .75rem;margin-bottom:.85rem;flex-shrink:0}
+.isl-footer{display:flex;align-items:center;justify-content:space-between;padding:.6rem 0 .3rem;flex-shrink:0}
+.isl-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--bd);background:var(--wh);color:var(--ts);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
 .isl-btn:hover:not(:disabled){background:var(--ac);border-color:var(--ac);color:#fff}
 .isl-btn:disabled{opacity:.25;cursor:not-allowed}
-.isl-dots{display:flex;gap:.4rem;align-items:center}
+.isl-dots{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;justify-content:center}
 .isl-dot{width:5px;height:5px;border-radius:50%;background:var(--bd);cursor:pointer;transition:all .3s}
 .isl-dot.active{width:14px;border-radius:3px;background:var(--ac)}
 </style>
@@ -470,7 +473,7 @@ html{scroll-behavior:auto}
 
 <!-- Tab: 이번 회차 -->
 <div class="main-tab-panel active" id="tab-today">
-  <!-- 인라인 슬라이더 -->
+  <!-- 인라인 슬라이더 (flex:1로 남은 공간 채움) -->
   <div id="inlineSlider" style="display:none">
     <div class="isl-wrap">
       <div class="isl-track" id="islTrack"></div>
@@ -480,7 +483,7 @@ html{scroll-behavior:auto}
         <button class="isl-btn" id="islNext" onclick="islGo(1)">→</button>
       </div>
     </div>
-    <div style="text-align:center;margin-top:.5rem">
+    <div style="text-align:center;padding-bottom:.5rem">
       <button class="slo-open-btn" onclick="openSlideshow()" style="margin:0 auto">🎞 전체 슬라이드 보기</button>
     </div>
   </div>
@@ -494,8 +497,8 @@ html{scroll-behavior:auto}
       <div id="archiveList"></div>
     </div>
   </div>
-  <!-- Feeling Monster -->
-  <div class="fm-wrap" id="fmWrap">
+  <!-- Feeling Monster (슬라이더 없을 때 표시) -->
+  <div class="fm-wrap" id="fmWrap" style="flex-shrink:0">
     <div class="fm-label">오늘의 기분</div>
     <div class="fm-row" id="fmRow"></div>
     <div id="fmDetailBox"></div>
@@ -660,7 +663,12 @@ function buildInlineSlider(proposalHtml){
     dot.onclick=()=>islGoTo(i);
     dotsEl.appendChild(dot);
   });
-  document.getElementById('inlineSlider').style.display='block';
+  document.getElementById('inlineSlider').style.display='';
+  // 슬라이더 있을 때 extraBlocks, fmWrap 숨김
+  const eb=document.getElementById('extraBlocks');
+  if(eb)eb.style.display='none';
+  const fm=document.getElementById('fmWrap');
+  if(fm)fm.style.display='none';
   islUpdateUI();
 }
 function islGoTo(n){
