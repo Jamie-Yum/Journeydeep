@@ -359,6 +359,7 @@ html{scroll-behavior:auto}
 .isl-track{position:relative;flex:1;overflow:hidden;border-radius:var(--r);background:var(--wh);box-shadow:var(--sw)}
 .isl-card{position:absolute;inset:0;display:none;padding:2.5rem 3rem;flex-direction:column;justify-content:center;overflow-y:auto}
 .isl-card.active{display:flex}
+.isl-card-heading{font-size:1.9rem;font-weight:800;color:var(--dk);line-height:1.25;letter-spacing:-.02em;font-family:'DM Sans',sans-serif;border-left:4px solid var(--ac);padding-left:1.25rem}
 .isl-card-eyebrow{font-size:.65rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);margin-bottom:.85rem;flex-shrink:0}
 .isl-card-sub{font-size:.88rem;color:var(--ts);line-height:1.85;overflow-y:auto}
 .isl-card-sub ul{padding-left:1.2rem}
@@ -638,23 +639,49 @@ function buildInlineSlider(proposalHtml){
 
   const parser=new DOMParser();
   const doc=parser.parseFromString(proposalHtml,'text/html');
+
+  // 각 element를 개별 슬라이드로 분리
+  // H3 → 섹션 제목 슬라이드, data-qfmt → 질문 슬라이드, 나머지 → 내용 슬라이드 (각 태그 하나씩)
   const slides=[];
-  let curTitle='', curContent='';
-  function flush(){if(curTitle||curContent.trim()){slides.push({type:'section',title:curTitle,content:curContent});curTitle='';curContent='';}}
+  let curSection='';
   Array.from(doc.body.children).forEach(el=>{
-    if(el.dataset&&el.dataset.qfmt){flush();slides.push({type:'question',text:el.textContent.trim()});}
-    else if(el.tagName==='H3'){flush();curTitle=el.textContent.trim();}
-    else{curContent+=el.outerHTML;}
+    if(el.tagName==='H3'){
+      curSection=el.textContent.trim();
+      slides.push({type:'heading',title:curSection});
+    } else if(el.dataset&&el.dataset.qfmt){
+      slides.push({type:'question',text:el.textContent.trim(),section:curSection});
+    } else if(el.tagName==='UL'||el.tagName==='OL'){
+      // 목록: 항목이 많으면 반씩 나눔 (4개 초과 시)
+      const items=Array.from(el.children);
+      if(items.length>4){
+        const half=Math.ceil(items.length/2);
+        [items.slice(0,half),items.slice(half)].forEach(chunk=>{
+          const clone=el.cloneNode(false);
+          chunk.forEach(li=>clone.appendChild(li.cloneNode(true)));
+          slides.push({type:'content',html:clone.outerHTML,section:curSection});
+        });
+      } else {
+        slides.push({type:'content',html:el.outerHTML,section:curSection});
+      }
+    } else {
+      slides.push({type:'content',html:el.outerHTML,section:curSection});
+    }
   });
-  flush();
 
   slides.forEach((s,i)=>{
     const card=document.createElement('div');
     card.className='isl-card'+(i===0?' active':'');
-    if(s.type==='question'){
-      card.innerHTML=`<div class="isl-card-q-badge">💬 토론 질문</div><div class="isl-card-q">${s.text}</div>`;
+    if(s.type==='heading'){
+      card.innerHTML=`<div class="isl-card-heading">${s.title}</div>`;
+    } else if(s.type==='question'){
+      card.innerHTML=`
+        ${s.section?`<div class="isl-card-eyebrow">${s.section}</div>`:''}
+        <div class="isl-card-q-badge">💬 토론 질문</div>
+        <div class="isl-card-q">${s.text}</div>`;
     } else {
-      card.innerHTML=`${s.title?`<div class="isl-card-eyebrow">${s.title}</div>`:''}${s.content?`<div class="isl-card-sub">${s.content}</div>`:''}`;
+      card.innerHTML=`
+        ${s.section?`<div class="isl-card-eyebrow">${s.section}</div>`:''}
+        <div class="isl-card-sub">${s.html}</div>`;
     }
     track.appendChild(card);
     _islCards.push(card);
@@ -664,7 +691,6 @@ function buildInlineSlider(proposalHtml){
     dotsEl.appendChild(dot);
   });
   document.getElementById('inlineSlider').style.display='';
-  // 슬라이더 있을 때 extraBlocks, fmWrap 숨김
   const eb=document.getElementById('extraBlocks');
   if(eb)eb.style.display='none';
   const fm=document.getElementById('fmWrap');
