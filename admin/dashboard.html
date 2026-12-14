@@ -320,12 +320,11 @@ tr:hover td{background:rgba(37,99,235,.02)}
 <header class="admin-bar">
   <div class="admin-logo"><b>조니딥</b><small>ADMIN</small></div>
   <nav class="admin-tabs" id="adminTabs">
-    <button data-tab="s9sessions" class="on" onclick="showPanel('s9sessions',this)">회차 관리</button>
+    <button data-tab="s9sessions" class="on" onclick="showPanel('s9sessions',this)">시즌 운영</button>
     <button data-tab="homepage" onclick="showPanel('homepage',this)">미디어</button>
     <button data-tab="programs" onclick="showPanel('programs',this)">프로그램</button>
     <button data-tab="columns" onclick="showPanel('columns',this)">칼럼</button>
     <button data-tab="books" onclick="showPanel('books',this)">책</button>
-    <button data-tab="members" onclick="showPanel('members',this)">회원·신청</button>
     <button data-tab="navcfg" onclick="showPanel('navcfg',this)">설정</button>
   </nav>
   <div class="bar-r">
@@ -687,12 +686,18 @@ tr:hover td{background:rgba(37,99,235,.02)}
     </div>
   </div>
 
-  <!-- S9 회차 관리 -->
+  <!-- 시즌 운영: 회차·회원·신청 -->
   <div id="panel-s9sessions" class="panel on">
-    <div class="page-header">
-      <div class="page-title">시즌 9 회차 관리</div>
-      <div class="page-sub">각 회차의 날짜·공개 여부를 설정하고, 발제문과 아카이빙 내용을 작성해요.</div>
+    <div class="page-header" style="margin-bottom:0;padding-bottom:.5rem">
+      <div class="page-title">시즌 9 운영</div>
+      <div class="page-sub">회차 일정·발제문, 회원 출석·정산, 신청 현황을 한 곳에서 관리해요</div>
     </div>
+    <div style="display:flex;gap:0;border-bottom:2px solid var(--be);margin-bottom:1.5rem">
+      <button class="media-stab active" onclick="switchMembersTab('sessions',this)">📅 회차</button>
+      <button class="media-stab" onclick="switchMembersTab('members',this)">👤 회원</button>
+      <button class="media-stab" onclick="switchMembersTab('applications',this)">📋 신청 현황</button>
+    </div>
+    <div id="msp-sessions">
     <div class="card" style="padding:0;overflow:hidden">
       <!-- 테이블 헤더 -->
       <div style="display:grid;grid-template-columns:90px 1fr 1fr 44px 44px 44px 56px 64px 36px;gap:0;padding:.65rem 1.25rem;background:var(--bg);border-bottom:1.5px solid var(--bd);align-items:center">
@@ -866,23 +871,9 @@ tr:hover td{background:rgba(37,99,235,.02)}
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- 회원 관리 -->
-  <div id="panel-members" class="panel">
-    <div class="page-header" style="margin-bottom:0;padding-bottom:.5rem">
-      <div class="page-title">회원·신청</div>
-      <div class="page-sub">회원 출석·정산과 신청 현황을 함께 관리해요</div>
-    </div>
-
-    <!-- 서브 탭 -->
-    <div style="display:flex;gap:0;border-bottom:2px solid var(--be);margin-bottom:1.5rem">
-      <button class="media-stab active" onclick="switchMembersTab('members',this)">👤 회원</button>
-      <button class="media-stab" onclick="switchMembersTab('applications',this)">📋 신청 현황</button>
-    </div>
-
+      </div>
     <!-- 회원 서브 패널 -->
-    <div id="msp-members">
+    <div id="msp-members" style="display:none">
       <div class="m-tabs" id="member_tabs"></div>
       <div id="member_content"><div style="color:var(--tl);font-size:.88rem">불러오는 중...</div></div>
     </div>
@@ -909,8 +900,7 @@ tr:hover td{background:rgba(37,99,235,.02)}
         </div>
       </div>
     </div>
-  </div>
-
+    </div>
 
 </main>
 </div>
@@ -1182,7 +1172,6 @@ function showPanel(id, btn) {
   if (id === 'homepage') { loadHomepagePhotos(); }
   if (id === 'navcfg') { loadNavCfg(); loadHeroMobileH(); loadCommVisibility(); }
   if (id === 's9sessions') { loadS9Sessions(); }
-  if (id === 'members') { initMembers(); initApplications(); }
 }
 
 function doLogout() {
@@ -1968,10 +1957,12 @@ function switchMediaTab(tab, btn) {
 
 // 회원·신청 서브탭
 function switchMembersTab(tab, btn) {
-  document.getElementById('msp-members').style.display = tab==='members' ? '' : 'none';
-  document.getElementById('msp-applications').style.display = tab==='applications' ? '' : 'none';
-  document.querySelectorAll('#panel-members .media-stab').forEach(b => b.classList.remove('active'));
+  ['sessions','members','applications'].forEach(t => {
+    document.getElementById('msp-'+t).style.display = t===tab ? '' : 'none';
+  });
+  document.querySelectorAll('#panel-s9sessions .media-stab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  if (tab === 'sessions') loadS9Sessions();
   if (tab === 'applications') loadApplications();
 }
 
