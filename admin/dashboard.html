@@ -344,6 +344,10 @@ tbody tr:hover td{background:var(--bg)}
 .pg-row-body .card{box-shadow:none;border:1px solid var(--be);margin-bottom:1rem}
 .pg-row-body .card:hover{box-shadow:none}
 .pg-sess-title{font-size:.8rem;font-weight:700;color:var(--dk);margin:1.25rem 0 .6rem;padding-top:1rem;border-top:1px solid var(--be)}
+.ov-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+.ov-modal.open{display:flex}
+.ov-modal-box{background:#fff;border-radius:12px;width:100%;max-width:720px;padding:1.75rem;margin:auto}
+#bk_modal .bk-form-fields{grid-template-columns:repeat(2,1fr)}
 </style>
 </head>
 <body>
@@ -542,80 +546,12 @@ tbody tr:hover td{background:var(--bg)}
       <div class="page-title">책 관리</div>
       <div class="page-sub">조니딥에서 다룬 책들을 관리해요.</div>
     </div>
-    <div class="card" style="margin-bottom:1.25rem">
-      <div class="card-title">🔍 카카오 책 검색</div>
-      <div style="display:flex;gap:.5rem;margin-bottom:.75rem">
-        <input id="bk_search_q" class="form-input" placeholder="책 제목으로 검색..." style="flex:1" onkeydown="if(event.key==='Enter')searchBooks()">
-        <button class="btn btn-primary" onclick="searchBooks()">검색</button>
-      </div>
-      <div id="bk_search_msg" style="font-size:.85rem;color:var(--tl);display:none"></div>
-      <div id="bk_results_grid" style="display:none;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.75rem"></div>
-    </div>
-
     <div class="bk-layout">
-      <!-- 폼 -->
-      <div class="card bk-form-card">
-        <div class="card-header" style="margin-bottom:.75rem"><span id="bk_form_title">새 책 추가</span></div>
-        <input type="hidden" id="bk_id">
-        <input type="hidden" id="bk_order" value="0">
-        <div style="display:flex;gap:16px;align-items:flex-start">
-          <!-- 표지 -->
-          <div style="flex-shrink:0">
-            <label class="form-label">표지</label>
-            <div class="bk-form-cover">
-              <img id="bk_cover_preview" src="" alt="" style="width:52px;height:70px;object-fit:cover;border-radius:4px;border:1px solid var(--be);display:none;">
-              <div style="display:flex;flex-direction:column;gap:5px">
-                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('bk_cover_file').click()">이미지 선택</button>
-                <button class="btn btn-ghost btn-sm" id="bk_cover_remove" onclick="bkRemoveCover()" style="display:none;color:var(--danger)">제거</button>
-              </div>
-              <input type="file" id="bk_cover_file" accept="image/*" style="display:none" onchange="bkCoverSelected(this)">
-            </div>
-          </div>
-          <!-- 필드 그리드 -->
-          <div class="bk-form-fields" style="flex:1">
-            <div>
-              <label class="form-label">제목 <span style="color:var(--danger)">*</span></label>
-              <input class="form-input" id="bk_title" placeholder="책 제목">
-            </div>
-            <div>
-              <label class="form-label">저자</label>
-              <input class="form-input" id="bk_author" placeholder="저자명">
-            </div>
-            <div>
-              <label class="form-label">프로그램 <span style="color:var(--danger)">*</span></label>
-              <select class="form-input" id="bk_category" onchange="bkOnProgramChange()">
-                <option value="">프로그램 선택...</option>
-              </select>
-            </div>
-            <div>
-              <label class="form-label">차수</label>
-              <select class="form-input" id="bk_session_sel" onchange="bkOnSessionChange()">
-                <option value="">차수 선택...</option>
-              </select>
-            </div>
-            <div>
-              <label class="form-label">날짜</label>
-              <input class="form-input" id="bk_date" placeholder="자동 입력" readonly style="background:var(--be);color:var(--tl)">
-            </div>
-            <input type="hidden" id="bk_emoji" value="">
-            <div>
-              <label class="form-label">추천책</label>
-              <div style="display:flex;align-items:center;gap:.4rem;padding-top:.35rem">
-                <input type="checkbox" id="bk_recommended" style="width:15px;height:15px;accent-color:var(--ac);cursor:pointer">
-                <label for="bk_recommended" style="font-size:.8rem;color:var(--ts);cursor:pointer">추천책으로 표시</label>
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;align-items:flex-end;padding-top:1.35rem">
-              <button class="btn btn-primary" onclick="saveBook()">저장</button>
-              <button class="btn btn-ghost" onclick="bkClearForm()">초기화</button>
-            </div>
-          </div>
-        </div>
-      </div>
       <!-- 목록 -->
       <div class="bk-list-wrap">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem">
           <div id="bk_filter_tabs" style="display:flex;gap:.3rem;flex-wrap:wrap"></div>
+          <button class="btn btn-primary btn-sm" onclick="bkOpenModal()" style="margin-left:auto">+ 책 추가</button>
           <div style="display:flex;align-items:center;gap:.4rem;flex-shrink:0" id="bk_rec_author_add_area" style="display:none">
             <input id="bk_rec_author_input" class="form-input" placeholder="저자 이름" style="width:130px;padding:.3rem .5rem;font-size:.82rem" onkeydown="if(event.key==='Enter')addRecAuthor()">
             <button class="btn btn-primary btn-sm" onclick="addRecAuthor()">+ 추가</button>
@@ -630,7 +566,7 @@ tbody tr:hover td{background:var(--bg)}
   <div id="panel-navcfg" class="panel">
     <div class="page-header">
       <div class="page-title">설정</div>
-      <div class="page-sub">메뉴, 모임 공개, 히어로 높이 등 사이트 전반을 설정해요.</div>
+      <div class="page-sub">메뉴, 홈 사진, 히어로 높이 등 사이트 전반을 설정해요.</div>
     </div>
     <div class="card" style="max-width:720px">
       <div class="card-title">네비게이션 메뉴</div>
@@ -648,32 +584,6 @@ tbody tr:hover td{background:var(--bg)}
           <button class="btn btn-ghost btn-sm" onclick="loadHomepagePhotos()">새로고침</button>
         </div>
         <div id="hp_grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.25rem"></div>
-      </div>
-      <div class="card">
-        <div class="card-title">모임 공개 설정</div>
-        <p style="font-size:.85rem;color:var(--tl);margin-bottom:1.25rem">홈페이지에서 각 모임 카드의 공개 여부를 설정해요.</p>
-        <div style="display:flex;flex-direction:column;gap:.85rem" id="commVisToggles">
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--bd)">
-            <div>
-              <div style="font-weight:600;font-size:.88rem;color:var(--dk)">🤖 YES AI CAN</div>
-              <div style="font-size:.75rem;color:var(--tl)">AI 활용 실전 모임</div>
-            </div>
-            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
-              <input type="checkbox" id="tog-yes-ai-can" style="width:16px;height:16px;accent-color:var(--ac)" onchange="saveCommVisibility()">
-              <span id="tog-yes-ai-can-lbl" style="font-size:.8rem;color:var(--tl)">비공개</span>
-            </label>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--bd)">
-            <div>
-              <div style="font-weight:600;font-size:.88rem;color:var(--dk)">🎯 FUNCILITATION</div>
-              <div style="font-size:.75rem;color:var(--tl)">퍼실리테이션 실전 모임</div>
-            </div>
-            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
-              <input type="checkbox" id="tog-funcilitation" style="width:16px;height:16px;accent-color:var(--ac)" onchange="saveCommVisibility()">
-              <span id="tog-funcilitation-lbl" style="font-size:.8rem;color:var(--tl)">비공개</span>
-            </label>
-          </div>
-        </div>
       </div>
       <div class="card">
         <div class="card-title">모바일 히어로 높이</div>
@@ -925,10 +835,109 @@ tbody tr:hover td{background:var(--bg)}
       </div>
       <div id="pg_list"><div style="color:var(--tl);font-size:.88rem">불러오는 중...</div></div>
     </div>
+        <div class="card">
+        <div class="card-title">모임 공개 설정</div>
+        <p style="font-size:.85rem;color:var(--tl);margin-bottom:1.25rem">홈페이지에서 각 모임 카드의 공개 여부를 설정해요.</p>
+        <div style="display:flex;flex-direction:column;gap:.85rem" id="commVisToggles">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--bd)">
+            <div>
+              <div style="font-weight:600;font-size:.88rem;color:var(--dk)">🤖 YES AI CAN</div>
+              <div style="font-size:.75rem;color:var(--tl)">AI 활용 실전 모임</div>
+            </div>
+            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+              <input type="checkbox" id="tog-yes-ai-can" style="width:16px;height:16px;accent-color:var(--ac)" onchange="saveCommVisibility()">
+              <span id="tog-yes-ai-can-lbl" style="font-size:.8rem;color:var(--tl)">비공개</span>
+            </label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--bd)">
+            <div>
+              <div style="font-weight:600;font-size:.88rem;color:var(--dk)">🎯 FUNCILITATION</div>
+              <div style="font-size:.75rem;color:var(--tl)">퍼실리테이션 실전 모임</div>
+            </div>
+            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+              <input type="checkbox" id="tog-funcilitation" style="width:16px;height:16px;accent-color:var(--ac)" onchange="saveCommVisibility()">
+              <span id="tog-funcilitation-lbl" style="font-size:.8rem;color:var(--tl)">비공개</span>
+            </label>
+          </div>
+        </div>
       </div>
+    </div>
     </div>
 
 </main>
+</div>
+
+<!-- 책 추가/수정 모달 -->
+<div id="bk_modal" class="ov-modal" onclick="if(event.target===this)bkCloseModal()">
+  <div class="ov-modal-box bk-form-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+      <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:1.05rem" id="bk_form_title">새 책 추가</div>
+      <button onclick="bkCloseModal()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--tl)">✕</button>
+    </div>
+    <div class="sec-label" style="margin-bottom:.5rem">카카오 책 검색으로 채우기</div>
+    <div style="display:flex;gap:.5rem;margin-bottom:.75rem">
+        <input id="bk_search_q" class="form-input" placeholder="책 제목으로 검색..." style="flex:1" onkeydown="if(event.key==='Enter')searchBooks()">
+        <button class="btn btn-ghost" onclick="searchBooks()">검색</button>
+      </div>
+      <div id="bk_search_msg" style="font-size:.85rem;color:var(--tl);display:none"></div>
+      <div id="bk_results_grid" style="display:none;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.75rem"></div>
+    <div style="border-top:1px solid var(--be);margin:1.25rem 0"></div>
+    <input type="hidden" id="bk_id">
+        <input type="hidden" id="bk_order" value="0">
+        <div style="display:flex;gap:16px;align-items:flex-start">
+          <!-- 표지 -->
+          <div style="flex-shrink:0">
+            <label class="form-label">표지</label>
+            <div class="bk-form-cover">
+              <img id="bk_cover_preview" src="" alt="" style="width:52px;height:70px;object-fit:cover;border-radius:4px;border:1px solid var(--be);display:none;">
+              <div style="display:flex;flex-direction:column;gap:5px">
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('bk_cover_file').click()">이미지 선택</button>
+                <button class="btn btn-ghost btn-sm" id="bk_cover_remove" onclick="bkRemoveCover()" style="display:none;color:var(--danger)">제거</button>
+              </div>
+              <input type="file" id="bk_cover_file" accept="image/*" style="display:none" onchange="bkCoverSelected(this)">
+            </div>
+          </div>
+          <!-- 필드 그리드 -->
+          <div class="bk-form-fields" style="flex:1">
+            <div>
+              <label class="form-label">제목 <span style="color:var(--danger)">*</span></label>
+              <input class="form-input" id="bk_title" placeholder="책 제목">
+            </div>
+            <div>
+              <label class="form-label">저자</label>
+              <input class="form-input" id="bk_author" placeholder="저자명">
+            </div>
+            <div>
+              <label class="form-label">프로그램 <span style="color:var(--danger)">*</span></label>
+              <select class="form-input" id="bk_category" onchange="bkOnProgramChange()">
+                <option value="">프로그램 선택...</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">차수</label>
+              <select class="form-input" id="bk_session_sel" onchange="bkOnSessionChange()">
+                <option value="">차수 선택...</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">날짜</label>
+              <input class="form-input" id="bk_date" placeholder="자동 입력" readonly style="background:var(--be);color:var(--tl)">
+            </div>
+            <input type="hidden" id="bk_emoji" value="">
+            <div>
+              <label class="form-label">추천책</label>
+              <div style="display:flex;align-items:center;gap:.4rem;padding-top:.35rem">
+                <input type="checkbox" id="bk_recommended" style="width:15px;height:15px;accent-color:var(--ac);cursor:pointer">
+                <label for="bk_recommended" style="font-size:.8rem;color:var(--ts);cursor:pointer">추천책으로 표시</label>
+              </div>
+            </div>
+          </div>
+        </div>
+    <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--be)">
+      <button class="btn btn-ghost" onclick="bkClearForm()">초기화</button>
+      <button class="btn btn-primary" onclick="saveBook()">저장</button>
+    </div>
+  </div>
 </div>
 
 <!-- 프로그램 등록/수정 모달 -->
@@ -1196,8 +1205,8 @@ function showPanel(id, btn) {
   document.getElementById('panel-' + id).classList.add('on');
   if (btn) btn.classList.add('on');
   if (id === 'homepage') { loadGallery(); }
-  if (id === 'navcfg') { loadNavCfg(); loadHomepagePhotos(); loadHeroMobileH(); loadCommVisibility(); }
-  if (id === 's9sessions') { loadPrograms(); }
+  if (id === 'navcfg') { loadNavCfg(); loadHomepagePhotos(); loadHeroMobileH(); }
+  if (id === 's9sessions') { loadPrograms(); loadCommVisibility(); }
 }
 
 function doLogout() {
@@ -1971,7 +1980,7 @@ function switchMembersTab(tab, btn) {
   });
   document.querySelectorAll('#panel-s9sessions .media-stab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  if (tab === 'programs') loadPrograms();
+  if (tab === 'programs') { loadPrograms(); loadCommVisibility(); }
   if (tab === 'applications') loadApplications();
 }
 
@@ -3339,7 +3348,6 @@ function bkSelectFromSearch(idx) {
     document.getElementById('bk_cover_remove').style.display = 'inline-flex';
   }
   document.getElementById('bk_form_title').textContent = '선택한 책 추가';
-  document.querySelector('.bk-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
   toast('시즌과 날짜를 입력한 뒤 저장해 주세요 ✓');
 }
 
@@ -3554,7 +3562,11 @@ function editBook(b) {
   if (_bkCoverUrl) { prev.src = _bkCoverUrl; prev.style.display = 'block'; rm.style.display = ''; }
   else { prev.src = ''; prev.style.display = 'none'; rm.style.display = 'none'; }
   document.getElementById('bk_form_title').textContent = '책 수정';
+  document.getElementById('bk_modal').classList.add('open');
 }
+
+function bkOpenModal() { bkClearForm(); document.getElementById('bk_modal').classList.add('open'); }
+function bkCloseModal() { document.getElementById('bk_modal').classList.remove('open'); }
 
 function bkClearForm() {
   document.getElementById('bk_id').value = '';
@@ -3628,7 +3640,7 @@ async function saveBook() {
     ok = res.ok;
     if (!res.ok) { const e = await res.text(); toast('저장 실패: ' + e, true); return; }
   }
-  if (ok !== false) { toast('저장 완료!'); bkClearForm(); loadBooks(); }
+  if (ok !== false) { toast('저장 완료!'); bkCloseModal(); bkClearForm(); loadBooks(); }
 }
 
 async function deleteBook(id) {
