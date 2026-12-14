@@ -316,6 +316,34 @@ tr:hover td{background:rgba(37,99,235,.02)}
 .fee-del{background:none;border:none;color:var(--tl);cursor:pointer;font-size:.8rem;opacity:0;transition:opacity .15s,color .15s}
 .fee-table tr:hover .fee-del{opacity:1}
 .fee-del:hover{color:#ef4444}
+/* ── 공통 규칙 ── */
+table{font-size:.83rem}
+th{padding:.6rem .75rem;font-size:.7rem;font-weight:700;text-transform:none;letter-spacing:.04em;border-bottom:1.5px solid var(--bd)}
+td{padding:.6rem .75rem;border-bottom:1px solid var(--be);vertical-align:middle}
+tbody tr:hover td{background:var(--bg)}
+.m-table{font-size:.83rem}
+.m-table th{background:var(--bg);color:var(--tl);border:none;border-bottom:1.5px solid var(--bd);font-size:.7rem;font-weight:700;letter-spacing:.04em;padding:.6rem .7rem}
+.m-table td{border:none;border-bottom:1px solid var(--be);padding:.5rem .7rem}
+.m-table tr:nth-child(even) td{background:none}
+.m-table tbody tr:hover td{background:var(--bg)!important}
+.m-total-row td{border-top:1.5px solid var(--bd);font-size:.8rem}
+.badge,.chip{display:inline-block;padding:.12rem .55rem;border-radius:var(--r-pill);font-size:.68rem;font-weight:700;letter-spacing:.02em;line-height:1.5;white-space:nowrap}
+.chip-blue{background:rgba(45,107,228,.12);color:var(--ac)}
+.chip-green{background:rgba(16,185,129,.12);color:#059669}
+.chip-gray{background:rgba(120,120,160,.1);color:var(--tl)}
+.chip-red{background:rgba(239,68,68,.1);color:#ef4444}
+.m-tabs{gap:.4rem;margin-bottom:1.25rem}
+.m-tab{padding:.35rem .9rem;font-size:.78rem;font-weight:600;line-height:1.4}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.75rem;margin-bottom:1.25rem}
+.stat{background:var(--wh);border-radius:var(--r-sm);padding:.85rem 1rem;border:1px solid var(--be);transition:border-color .15s}
+.stat.clickable{cursor:pointer}.stat.clickable:hover{border-color:var(--ac)}
+.stat-label{font-size:.72rem;color:var(--tl)}
+.stat-val{font-family:'DM Sans',sans-serif;font-size:1.25rem;font-weight:700;color:var(--dk);margin-top:.15rem}
+.inp-sm{width:100%;padding:.42rem .65rem;font-size:.83rem;border-radius:var(--r-sm)}
+.sec-label{font-size:.7rem;font-weight:700;letter-spacing:.04em;color:var(--tl)}
+.pg-row-body .card{box-shadow:none;border:1px solid var(--be);margin-bottom:1rem}
+.pg-row-body .card:hover{box-shadow:none}
+.pg-sess-title{font-size:.8rem;font-weight:700;color:var(--dk);margin:1.25rem 0 .6rem;padding-top:1rem;border-top:1px solid var(--be)}
 </style>
 </head>
 <body>
@@ -676,26 +704,25 @@ tr:hover td{background:rgba(37,99,235,.02)}
   <div id="panel-s9sessions" class="panel on">
     <div class="page-header" style="margin-bottom:0;padding-bottom:.5rem">
       <div class="page-title">프로그램 운영</div>
-      <div class="page-sub">회차, 회원, 신청, 프로그램을 한 곳에서 관리해요</div>
+      <div class="page-sub">프로그램·회차, 회원, 신청을 한 곳에서 관리해요. 진행 중인 프로그램을 펼치면 회차를 관리할 수 있어요.</div>
     </div>
     <div style="display:flex;gap:0;border-bottom:2px solid var(--be);margin-bottom:1.5rem">
-      <button class="media-stab active" onclick="switchMembersTab('sessions',this)">📅 회차</button>
-      <button class="media-stab" onclick="switchMembersTab('members',this)">👤 회원</button>
-      <button class="media-stab" onclick="switchMembersTab('applications',this)">📋 신청 현황</button>
-      <button class="media-stab" onclick="switchMembersTab('programs',this)">🗂 프로그램</button>
+      <button class="media-stab active" onclick="switchMembersTab('programs',this)">프로그램</button>
+      <button class="media-stab" onclick="switchMembersTab('members',this)">회원</button>
+      <button class="media-stab" onclick="switchMembersTab('applications',this)">신청 현황</button>
     </div>
-    <div id="msp-sessions">
+    <div id="s9sess-holder" style="display:none"><div id="msp-sessions">
     <div class="card" style="padding:0;overflow:hidden">
       <!-- 테이블 헤더 -->
-      <div style="display:grid;grid-template-columns:90px 1fr 1fr 44px 44px 44px 56px 64px 36px;gap:0;padding:.65rem 1.25rem;background:var(--bg);border-bottom:1.5px solid var(--bd);align-items:center">
-        <div style="font-size:.68rem;font-weight:700;color:var(--tl);letter-spacing:.06em;text-transform:uppercase">회차</div>
-        <div style="font-size:.68rem;font-weight:700;color:var(--tl);letter-spacing:.06em;text-transform:uppercase">날짜</div>
-        <div style="font-size:.68rem;font-weight:700;color:var(--tl);letter-spacing:.06em;text-transform:uppercase">도서</div>
-        <div style="font-size:.68rem;font-weight:700;color:var(--tl);letter-spacing:.06em;text-align:center">공개</div>
-        <div style="font-size:.68rem;font-weight:700;color:var(--tl);letter-spacing:.06em;text-align:center">사전질문</div>
-        <div style="font-size:.68rem;font-weight:700;color:var(--tl);letter-spacing:.06em;text-align:center">성찰</div>
-        <div style="font-size:.68rem;font-weight:700;color:var(--tl);letter-spacing:.06em;text-align:center">발제문</div>
-        <div style="font-size:.68rem;font-weight:700;color:var(--tl);letter-spacing:.06em;text-align:center">아카이빙</div>
+      <div style="display:grid;grid-template-columns:90px 140px 1fr 52px 56px 52px 56px 64px 64px;gap:0;padding:.65rem 1.25rem;background:var(--bg);border-bottom:1.5px solid var(--bd);align-items:center">
+        <div class="sec-label">회차</div>
+        <div class="sec-label">날짜</div>
+        <div class="sec-label">도서</div>
+        <div class="sec-label" style="text-align:center">공개</div>
+        <div class="sec-label" style="text-align:center">사전질문</div>
+        <div class="sec-label" style="text-align:center">성찰</div>
+        <div class="sec-label" style="text-align:center">발제문</div>
+        <div class="sec-label" style="text-align:center">아카이빙</div>
         <div></div>
       </div>
       <!-- 회차 행 목록 -->
@@ -708,7 +735,7 @@ tr:hover td{background:rgba(37,99,235,.02)}
       </div>
     </div>
     <!-- 인라인 편집 패널 (선택 시 표시) -->
-    <div class="card" id="s9content-card" style="display:none;border:2px solid var(--ac)">
+    <div class="card" id="s9content-card" style="display:none;border:1.5px solid var(--ac)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
         <div>
           <div class="card-title" id="s9content-title" style="margin-bottom:.2rem">내용 작성</div>
@@ -717,16 +744,16 @@ tr:hover td{background:rgba(37,99,235,.02)}
         <button onclick="document.getElementById('s9content-card').style.display='none'" style="background:none;border:none;cursor:pointer;font-size:1.25rem;color:var(--tl);padding:.25rem;line-height:1">✕</button>
       </div>
       <!-- 탭 -->
-      <div style="display:flex;gap:.25rem;margin-bottom:1.25rem;border-bottom:1.5px solid var(--bd);padding-bottom:0">
-        <button id="s9tab-content" onclick="switchS9Tab('content')" style="padding:.45rem 1rem;border:none;border-bottom:2.5px solid var(--ac);background:none;cursor:pointer;font-size:.82rem;font-weight:700;color:var(--ac);font-family:'Pretendard',sans-serif;margin-bottom:-1.5px">발제문 및 활동·아카이빙</button>
-        <button id="s9tab-records" onclick="switchS9Tab('records')" style="padding:.45rem 1rem;border:none;border-bottom:2.5px solid transparent;background:none;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--tl);font-family:'Pretendard',sans-serif;margin-bottom:-1.5px">기록 관리</button>
+      <div style="display:flex;gap:.25rem;margin-bottom:1.25rem;border-bottom:2px solid var(--be)">
+        <button id="s9tab-content" class="media-stab active" onclick="switchS9Tab('content')">발제문·아카이빙</button>
+        <button id="s9tab-records" class="media-stab" onclick="switchS9Tab('records')">기록 관리</button>
       </div>
       <!-- 발제문·아카이빙 탭 -->
       <div id="s9pane-content">
       <div style="display:flex;flex-direction:column;gap:.5rem">
 
         <!-- 슬라이드 순서 안내 레이블 -->
-        <div style="font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tl);margin-bottom:.25rem">슬라이드 구성 순서</div>
+        <div class="sec-label" style="margin-bottom:.25rem">슬라이드 구성 순서</div>
 
         <!-- ① 커버 -->
         <div style="border:1.5px solid var(--bd);border-left:3px solid #EDEAF8;border-radius:var(--r-sm);overflow:hidden">
@@ -744,8 +771,8 @@ tr:hover td{background:rgba(37,99,235,.02)}
             <span style="font-size:.78rem;font-weight:700;color:#6490F5">근황 토크</span>
           </div>
           <div style="padding:.65rem .85rem;background:var(--wh);display:flex;flex-direction:column;gap:.35rem">
-            <input id="scfg-chat-q" placeholder="질문 (기본: 요즘 어떻게 지내셨나요?)" style="width:100%;border:1.5px solid var(--bd);border-radius:var(--r-sm);padding:.38rem .6rem;font-size:.82rem;font-family:'Pretendard',sans-serif;color:var(--dk);outline:none;box-sizing:border-box">
-            <input id="scfg-chat-sub" placeholder="부제 (기본: 모임 전 성찰에서 미리 적어온 근황을 돌아가며 나눠봅시다.)" style="width:100%;border:1.5px solid var(--bd);border-radius:var(--r-sm);padding:.38rem .6rem;font-size:.82rem;font-family:'Pretendard',sans-serif;color:var(--dk);outline:none;box-sizing:border-box">
+            <input id="scfg-chat-q" placeholder="질문 (기본: 요즘 어떻게 지내셨나요?)" class="inp-sm">
+            <input id="scfg-chat-sub" placeholder="부제 (기본: 모임 전 성찰에서 미리 적어온 근황을 돌아가며 나눠봅시다.)" class="inp-sm">
           </div>
         </div>
 
@@ -757,8 +784,8 @@ tr:hover td{background:rgba(37,99,235,.02)}
             <span style="font-size:.72rem;color:var(--tl);margin-left:.25rem">저자·구절에 대한 질문 2개</span>
           </div>
           <div style="padding:.65rem .85rem;background:var(--wh);display:flex;flex-direction:column;gap:.35rem">
-            <input id="scfg-bb1" placeholder="질문 1 (기본: 저자에 대한 느낌은 어땠나요?)" style="width:100%;border:1.5px solid var(--bd);border-radius:var(--r-sm);padding:.38rem .6rem;font-size:.82rem;font-family:'Pretendard',sans-serif;color:var(--dk);outline:none;box-sizing:border-box">
-            <input id="scfg-bb2" placeholder="질문 2 (기본: 책에서 함께 나누고 싶은 구절은?)" style="width:100%;border:1.5px solid var(--bd);border-radius:var(--r-sm);padding:.38rem .6rem;font-size:.82rem;font-family:'Pretendard',sans-serif;color:var(--dk);outline:none;box-sizing:border-box">
+            <input id="scfg-bb1" placeholder="질문 1 (기본: 저자에 대한 느낌은 어땠나요?)" class="inp-sm">
+            <input id="scfg-bb2" placeholder="질문 2 (기본: 책에서 함께 나누고 싶은 구절은?)" class="inp-sm">
           </div>
         </div>
 
@@ -787,12 +814,12 @@ tr:hover td{background:rgba(37,99,235,.02)}
           </div>
           <div style="padding:.65rem .85rem;background:var(--wh);display:flex;flex-direction:column;gap:.35rem">
             <div style="display:flex;gap:.4rem">
-              <input id="scfg-d1-q" placeholder="질문 1 (기본: 오늘 대화에서 가장 기억에 남는 한 문장은?)" style="flex:1;border:1.5px solid var(--bd);border-radius:var(--r-sm);padding:.38rem .6rem;font-size:.82rem;font-family:'Pretendard',sans-serif;color:var(--dk);outline:none">
-              <input id="scfg-d1-hint" placeholder="힌트 (기본: 돌아가며 한 명씩)" style="width:180px;border:1.5px solid var(--bd);border-radius:var(--r-sm);padding:.38rem .6rem;font-size:.82rem;font-family:'Pretendard',sans-serif;color:var(--dk);outline:none">
+              <input id="scfg-d1-q" placeholder="질문 1 (기본: 오늘 대화에서 가장 기억에 남는 한 문장은?)" class="inp-sm" style="flex:1">
+              <input id="scfg-d1-hint" placeholder="힌트 (기본: 돌아가며 한 명씩)" class="inp-sm" style="width:180px">
             </div>
             <div style="display:flex;gap:.4rem">
-              <input id="scfg-d2-q" placeholder="질문 2 (기본: 다음 모임 전까지 내가 해볼 한 가지는?)" style="flex:1;border:1.5px solid var(--bd);border-radius:var(--r-sm);padding:.38rem .6rem;font-size:.82rem;font-family:'Pretendard',sans-serif;color:var(--dk);outline:none">
-              <input id="scfg-d2-hint" placeholder="힌트 (기본: 작아도 괜찮아요)" style="width:180px;border:1.5px solid var(--bd);border-radius:var(--r-sm);padding:.38rem .6rem;font-size:.82rem;font-family:'Pretendard',sans-serif;color:var(--dk);outline:none">
+              <input id="scfg-d2-q" placeholder="질문 2 (기본: 다음 모임 전까지 내가 해볼 한 가지는?)" class="inp-sm" style="flex:1">
+              <input id="scfg-d2-hint" placeholder="힌트 (기본: 작아도 괜찮아요)" class="inp-sm" style="width:180px">
             </div>
           </div>
         </div>
@@ -804,7 +831,7 @@ tr:hover td{background:rgba(37,99,235,.02)}
             <span style="font-size:.78rem;font-weight:700;color:rgba(237,234,248,.7)">아우트로</span>
           </div>
           <div style="padding:.65rem .85rem;background:var(--wh)">
-            <input id="scfg-outro" placeholder="마무리 메시지 (기본: 수고 많으셨습니다.)" style="width:100%;border:1.5px solid var(--bd);border-radius:var(--r-sm);padding:.38rem .6rem;font-size:.82rem;font-family:'Pretendard',sans-serif;color:var(--dk);outline:none;box-sizing:border-box">
+            <input id="scfg-outro" placeholder="마무리 메시지 (기본: 수고 많으셨습니다.)" class="inp-sm">
           </div>
         </div>
 
@@ -816,7 +843,7 @@ tr:hover td{background:rgba(37,99,235,.02)}
 
         <!-- 구분선 -->
         <div style="border-top:1.5px dashed var(--bd);margin:.25rem 0 .5rem"></div>
-        <div style="font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tl);margin-bottom:.25rem">모임 기록</div>
+        <div class="sec-label" style="margin-bottom:.25rem">모임 기록</div>
 
         <!-- 아카이빙 에디터 -->
         <div style="border:1.5px solid var(--bd);border-left:3px solid #0A8A5C;border-radius:var(--r-sm);overflow:hidden">
@@ -858,7 +885,7 @@ tr:hover td{background:rgba(37,99,235,.02)}
         </div>
       </div>
     </div>
-      </div>
+      </div></div>
     <!-- 회원 서브 패널 -->
     <div id="msp-members" style="display:none">
       <div class="m-tabs" id="member_tabs"></div>
@@ -867,12 +894,12 @@ tr:hover td{background:rgba(37,99,235,.02)}
 
     <!-- 신청 서브 패널 -->
     <div id="msp-applications" style="display:none">
-      <div id="app_summary" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem"></div>
+      <div id="app_summary" class="stat-row"></div>
       <div class="card">
         <div class="card-title">
           <span>신청 목록 <span id="app_count" style="font-size:.8rem;font-weight:400;color:var(--tl)"></span></span>
           <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
-            <select id="app_filter" onchange="loadApplications()" style="width:auto;padding:.4rem .75rem;font-size:.82rem">
+            <select id="app_filter" class="inp-sm" onchange="loadApplications()" style="width:auto">
               <option value="">전체</option>
             </select>
             <button class="btn btn-ghost btn-sm" onclick="loadApplications()">새로고침</button>
@@ -887,7 +914,7 @@ tr:hover td{background:rgba(37,99,235,.02)}
         </div>
       </div>
     </div>
-    <div id="msp-programs" style="display:none">
+    <div id="msp-programs">
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
         <div class="card-title" style="margin:0">등록된 프로그램 <span id="pg_count" style="font-size:.8rem;font-weight:400;color:var(--tl)"></span></div>
@@ -1170,7 +1197,7 @@ function showPanel(id, btn) {
   if (btn) btn.classList.add('on');
   if (id === 'homepage') { loadGallery(); }
   if (id === 'navcfg') { loadNavCfg(); loadHomepagePhotos(); loadHeroMobileH(); loadCommVisibility(); }
-  if (id === 's9sessions') { loadS9Sessions(); }
+  if (id === 's9sessions') { loadPrograms(); }
 }
 
 function doLogout() {
@@ -1428,15 +1455,14 @@ function renderS9Sessions(sessions, books) {
     const lk = normalizeLock(_s9Locks[s.n]);
     const isSelected = _s9SelSession?.label === s.n;
     return `
-    <div style="display:grid;grid-template-columns:90px 1fr 1fr 44px 44px 44px 56px 64px 36px;gap:0;padding:.75rem 1.25rem;align-items:center;border-bottom:1px solid var(--bd);background:${isSelected?'rgba(45,107,228,.04)':'var(--wh)'};transition:background .15s">
+    <div style="display:grid;grid-template-columns:90px 140px 1fr 52px 56px 52px 56px 64px 64px;gap:0;padding:.75rem 1.25rem;align-items:center;border-bottom:1px solid var(--bd);background:${isSelected?'rgba(45,107,228,.04)':'var(--wh)'};transition:background .15s">
       <div>
-        <div style="font-size:.82rem;font-weight:700;color:var(--dk)">${s.n}</div>
-        <span style="font-size:.65rem;font-weight:700;padding:.1rem .45rem;border-radius:6px;background:${statusBg};color:${statusColor}">${status}</span>
+        <div style="font-size:.83rem;font-weight:700;color:var(--dk);margin-bottom:.2rem">${s.n}</div>
+        <span class="chip ${s.d < today ? 'chip-green' : s.d === today ? 'chip-blue' : 'chip-gray'}">${status}</span>
       </div>
       <div>
         <input type="date" id="s9s-date-${i}" value="${s.d||''}"
-          style="padding:.35rem .55rem;background:var(--bg);border:1.5px solid var(--bd);border-radius:var(--r-sm);font-size:.8rem;font-family:'Pretendard',sans-serif;color:var(--dk);outline:none;width:130px"
-          onfocus="this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--bd)'">
+          class="inp-sm" style="width:130px">
       </div>
       <div style="font-size:.8rem;padding-right:.5rem;display:flex;flex-direction:column;gap:.15rem">
         ${bks.length ? bks.map(b => `<div style="color:var(--dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${b.title||''}">${b.title}${b.author?`<span style="color:var(--tl);font-size:.72rem"> · ${b.author}</span>`:''}</div>`).join('') : `<span style="color:var(--tl)">—</span>`}
@@ -1447,11 +1473,8 @@ function renderS9Sessions(sessions, books) {
       <div style="display:flex;justify-content:center">${swToggle(s.n,'proposal',lk.proposal)}</div>
       <div style="display:flex;justify-content:center">${swToggle(s.n,'archive',lk.archive)}</div>
       <div style="display:flex;justify-content:center">
-        <button onclick="selectS9Session('${s.n}', ${i+1})"
-          title="발제문·아카이빙 작성"
-          style="width:28px;height:28px;border-radius:8px;border:1.5px solid var(--bd);background:${isSelected?'var(--ac)':'var(--bg)'};color:${isSelected?'#fff':'var(--ts)'};cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;transition:all .15s">
-          ✏️
-        </button>
+        <button onclick="selectS9Session('${s.n}', ${i+1})" title="발제문·아카이빙 작성"
+          class="btn btn-sm ${isSelected?'btn-primary':'btn-ghost'}" style="padding:.3rem .7rem">편집</button>
       </div>
     </div>`;
   }).join('');
@@ -1654,14 +1677,11 @@ function confirmYoutube() {
   document.execCommand('insertHTML', false, html);
 }
 function switchS9Tab(tab) {
-  const isContent = tab === 'content';
-  document.getElementById('s9pane-content').style.display = isContent ? '' : 'none';
-  document.getElementById('s9pane-records').style.display = isContent ? 'none' : '';
-  document.getElementById('s9tab-content').style.borderBottomColor = isContent ? 'var(--ac)' : 'transparent';
-  document.getElementById('s9tab-content').style.color = isContent ? 'var(--ac)' : 'var(--tl)';
-  document.getElementById('s9tab-records').style.borderBottomColor = isContent ? 'transparent' : 'var(--ac)';
-  document.getElementById('s9tab-records').style.color = isContent ? 'var(--tl)' : 'var(--ac)';
-  if (!isContent && _s9SelSession) loadS9Records(_s9SelSession.n);
+  document.getElementById('s9pane-content').style.display = tab==='content' ? '' : 'none';
+  document.getElementById('s9pane-records').style.display = tab==='records' ? '' : 'none';
+  document.getElementById('s9tab-content').classList.toggle('active', tab==='content');
+  document.getElementById('s9tab-records').classList.toggle('active', tab==='records');
+  if (tab==='records' && _s9SelSession) loadS9Records(_s9SelSession.n);
 }
 
 async function loadS9Records(n) {
@@ -1946,14 +1966,13 @@ function pgFormData() {
 
 // 회원·신청 서브탭
 function switchMembersTab(tab, btn) {
-  ['sessions','members','applications','programs'].forEach(t => {
+  ['programs','members','applications'].forEach(t => {
     document.getElementById('msp-'+t).style.display = t===tab ? '' : 'none';
   });
   document.querySelectorAll('#panel-s9sessions .media-stab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  if (tab === 'sessions') loadS9Sessions();
-  if (tab === 'applications') loadApplications();
   if (tab === 'programs') loadPrograms();
+  if (tab === 'applications') loadApplications();
 }
 
 // 프로그램 모달
@@ -2020,6 +2039,8 @@ async function saveProgram() {
 async function loadPrograms() {
   const data = await (await fetch(`${SUPA_URL}/rest/v1/JD_programs?order=season_number.desc`, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } })).json();
   const el = document.getElementById('pg_list');
+  const sess = document.getElementById('msp-sessions');
+  if (sess) document.getElementById('s9sess-holder').appendChild(sess);
   const cnt = document.getElementById('pg_count');
   if (cnt) cnt.textContent = data.length ? `(${data.length}개)` : '';
   if (!data.length) { el.innerHTML = '<div style="color:var(--tl);font-size:.88rem">등록된 프로그램이 없어요.</div>'; return; }
@@ -2029,13 +2050,13 @@ async function loadPrograms() {
     return `
     <div class="pg-row">
       <div class="pg-row-head" onclick="pgToggle('pg-body-${i}',this)">
-        ${p.is_current ? '<span class="pg-current-badge">현재</span>' : ''}
+        ${p.is_current ? '<span class="chip chip-blue">진행 중</span>' : ''}
         ${p.badge ? `<span style="font-size:.7rem;font-weight:700;color:var(--ac)">${p.badge}</span>` : ''}
         <span class="pg-title">${p.title}</span>
         ${dateStr ? `<span class="pg-date">${dateStr}</span>` : ''}
         <span style="font-size:.8rem;color:var(--tl);transition:transform .2s" id="pg-arr-${i}">▾</span>
       </div>
-      <div class="pg-row-body" id="pg-body-${i}">
+      <div class="pg-row-body${p.is_current?' open':''}" id="pg-body-${i}" data-current="${p.is_current?1:0}">
         <div class="pg-detail-grid">
           ${p.subtitle ? `<div class="pg-detail-item" style="grid-column:1/-1"><label>부제목</label><span>${p.subtitle}</span></div>` : ''}
           ${p.meeting_time ? `<div class="pg-detail-item"><label>모임 시간</label><span>${p.meeting_time}</span></div>` : ''}
@@ -2053,9 +2074,13 @@ async function loadPrograms() {
           <button class="btn btn-ghost btn-sm" onclick='editProgram(${pJson})'>수정</button>
           <button class="btn btn-ghost btn-sm" style="color:#ef4444" onclick="deleteItem('JD_programs','${p.id}',loadPrograms)">삭제</button>
         </div>
+        ${p.is_current ? '<div class="pg-sess-title">회차 관리</div><div class="pg-sess-slot"></div>' : ''}
       </div>
     </div>`;
   }).join('');
+  const slot = el.querySelector('.pg-sess-slot');
+  if (slot && sess) { slot.appendChild(sess); loadS9Sessions(); }
+  el.querySelectorAll('.pg-row-body.open').forEach(b => { const a = b.previousElementSibling.querySelector('[id^="pg-arr"]'); if (a) a.style.transform = 'rotate(180deg)'; });
 }
 
 function pgToggle(bodyId, head) {
@@ -2244,15 +2269,8 @@ async function initApplications() {
   const counts = {};
   seasons.forEach(s => { counts[s] = (rows||[]).filter(r => r.season === s).length; });
   const sumEl = document.getElementById('app_summary');
-  sumEl.innerHTML = seasons.map(s => `
-    <div style="background:#fff;border:1px solid rgba(100,116,139,.2);padding:1.25rem;cursor:pointer" onclick="document.getElementById('app_filter').value='${s}';loadApplications()">
-      <div style="font-size:1.6rem;font-weight:700;color:var(--ac);font-family:'DM Sans',sans-serif">${counts[s]}</div>
-      <div style="font-size:.8rem;color:var(--tl);margin-top:.2rem">${seasonLabel(s)}</div>
-    </div>`).join('') +
-    `<div style="background:var(--dk);border:1px solid rgba(100,116,139,.2);padding:1.25rem">
-      <div style="font-size:1.6rem;font-weight:700;color:#fff;font-family:'DM Sans',sans-serif">${(rows||[]).length}</div>
-      <div style="font-size:.8rem;color:rgba(255,255,255,.4);margin-top:.2rem">전체 신청</div>
-    </div>`;
+  sumEl.innerHTML = `<div class="stat"><div class="stat-label">전체 신청</div><div class="stat-val">${(rows||[]).length}</div></div>` +
+    seasons.map(s => `<div class="stat clickable" onclick="document.getElementById('app_filter').value='${s}';loadApplications()"><div class="stat-label">${seasonLabel(s)}</div><div class="stat-val" style="color:var(--ac)">${counts[s]}</div></div>`).join('');
 
   await loadApplications();
 }
@@ -2280,7 +2298,7 @@ async function loadApplications() {
     const phone = fields['전화번호'] || '—';
     const date  = a.submitted_at ? new Date(a.submitted_at).toLocaleDateString('ko', {year:'2-digit',month:'2-digit',day:'2-digit'}) : '—';
     return `<tr>
-      <td><span class="badge badge-blue">${seasonLabel(a.season)}</span></td>
+      <td><span class="chip chip-blue">${seasonLabel(a.season)}</span></td>
       <td style="font-weight:600">${name}</td>
       <td class="app-col-hide">${phone}</td>
       <td class="app-col-hide" style="color:var(--tl)">${date}</td>
@@ -3657,16 +3675,16 @@ function renderMemberTabs() {
   const feesActive = currentSeasonIdx === 'fees';
   const feesSumActive = currentSeasonIdx === 'fees_summary';
   tabs.innerHTML =
-    `<button class="m-tab ${summaryActive?'active':''}" onclick="switchToSummary()" style="font-weight:700">종합 현황</button>` +
-    `<button class="m-tab ${feesActive?'active':''}" onclick="switchToFees()" style="font-weight:700">회비 관리</button>` +
-    `<button class="m-tab ${feesSumActive?'active':''}" onclick="switchToFeesSummary()" style="font-weight:700">회비 종합</button>` +
+    `<button class="m-tab ${summaryActive?'active':''}" onclick="switchToSummary()">종합 현황</button>` +
+    `<button class="m-tab ${feesActive?'active':''}" onclick="switchToFees()">회비 관리</button>` +
+    `<button class="m-tab ${feesSumActive?'active':''}" onclick="switchToFeesSummary()">회비 종합</button><span style="width:1px;background:var(--be);margin:0 .2rem"></span>` +
     membersData.seasons.map((s, i) =>
-      `<button class="m-tab ${i===currentSeasonIdx?'active':''}" onclick="switchSeason(${i})" style="position:relative;padding-right:1.6rem">
-        ${s.name}<br><small style="font-weight:400;opacity:.7">${s.period}</small>
-        <span onclick="event.stopPropagation();deleteSeason(${i})" title="시즌 삭제" style="position:absolute;top:4px;right:5px;font-size:.75rem;opacity:.45;cursor:pointer;line-height:1" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity='.45'">✕</span>
+      `<button class="m-tab ${i===currentSeasonIdx?'active':''}" onclick="switchSeason(${i})" title="${s.period||''}" style="display:inline-flex;align-items:center;gap:.4rem">
+        ${s.name}
+        <span onclick="event.stopPropagation();deleteSeason(${i})" title="시즌 삭제" style="font-size:.7rem;opacity:.45;cursor:pointer" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity='.45'">✕</span>
       </button>`
     ).join('') +
-    `<button class="m-tab" onclick="addSeason()" style="color:var(--ac);border-style:dashed">+ 시즌 추가</button>`;
+    `<span style="width:1px;background:var(--be);margin:0 .2rem"></span><button class="m-tab" onclick="addSeason()" style="color:var(--ac);border-style:dashed">+ 시즌 추가</button>`;
 }
 
 function switchToSummary() {
@@ -3738,21 +3756,10 @@ function renderFeesSummary() {
   document.getElementById('member_content').innerHTML = `
     <div class="card">
       <div class="card-title">전체 회비 종합</div>
-      <div style="display:flex;gap:2.5rem;flex-wrap:wrap;margin-bottom:1.5rem;padding:.75rem 1rem;background:var(--surface2);border-radius:0">
-        <div style="text-align:center">
-          <div style="font-size:.72rem;color:var(--tl);margin-bottom:.2rem">총 수입 합계</div>
-          <div style="font-size:1.3rem;font-weight:700;color:var(--ac)">${fmtW(grandIncome)}</div>
-        </div>
-        <div style="font-size:1.4rem;color:var(--tl);align-self:center">−</div>
-        <div style="text-align:center">
-          <div style="font-size:.72rem;color:var(--tl);margin-bottom:.2rem">총 지출 합계</div>
-          <div style="font-size:1.3rem;font-weight:700;color:#ef4444">${fmtW(grandExpense)}</div>
-        </div>
-        <div style="font-size:1.4rem;color:var(--tl);align-self:center">=</div>
-        <div style="text-align:center">
-          <div style="font-size:.72rem;color:var(--tl);margin-bottom:.2rem">누적 잔액</div>
-          <div style="font-size:1.4rem;font-weight:700;color:${grandBalance>=0?'#2563eb':'#ef4444'}">${fmtW(grandBalance)}</div>
-        </div>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-label">총 수입 합계</div><div class="stat-val" style="color:var(--ac)">${fmtW(grandIncome)}</div></div>
+        <div class="stat"><div class="stat-label">총 지출 합계</div><div class="stat-val" style="color:#ef4444">${fmtW(grandExpense)}</div></div>
+        <div class="stat"><div class="stat-label">누적 잔액</div><div class="stat-val" style="color:${grandBalance>=0?'#2563eb':'#ef4444'}">${fmtW(grandBalance)}</div></div>
       </div>
       <div style="overflow-x:auto">
         <table class="m-table">
@@ -3839,7 +3846,7 @@ function renderFeesDashboard() {
   if (activeFeeSeasonIdx >= seasons.length) activeFeeSeasonIdx = 0;
   window._activeFeeSeasonIdx = activeFeeSeasonIdx;
   const seasonTabs = seasons.map((s,i) =>
-    `<button onclick="window._activeFeeSeasonIdx=${i};renderFeesDashboard()" style="padding:.35rem .9rem;border-radius:var(--r-pill);border:1px solid ${i===activeFeeSeasonIdx?'var(--ac)':'var(--border)'};background:${i===activeFeeSeasonIdx?'var(--ac)':'none'};color:${i===activeFeeSeasonIdx?'#fff':'var(--ts)'};font-size:.82rem;cursor:pointer;font-weight:${i===activeFeeSeasonIdx?700:400}">${s.name}</button>`
+    `<button class="m-tab ${i===activeFeeSeasonIdx?'active':''}" onclick="window._activeFeeSeasonIdx=${i};renderFeesDashboard()">${s.name}</button>`
   ).join('');
   const s = seasons[activeFeeSeasonIdx];
   const fd = feeData(activeFeeSeasonIdx);
@@ -3866,7 +3873,7 @@ function renderFeesDashboard() {
   const balance = totalIncome - totalExpense;
   const balanceColor = balance >= 0 ? '#2563eb' : '#ef4444';
   document.getElementById('member_content').innerHTML = `
-    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem">${seasonTabs}</div>
+    <div class="m-tabs">${seasonTabs}</div>
     <div class="card" style="margin-bottom:1rem">
       <div class="card-title" style="display:flex;justify-content:space-between;align-items:center"><span>수입</span><div style="display:flex;gap:.5rem"><button class="btn btn-ghost btn-sm" onclick="feeAddIncome(${activeFeeSeasonIdx})">+ 정규 멤버 그룹 추가</button><button class="btn btn-ghost btn-sm" onclick="feeAddGuest(${activeFeeSeasonIdx})">+ 게스트 추가</button></div></div>
       <div style="overflow-x:auto"><table class="m-table fee-table"><thead><tr><th>구분</th><th>인원</th><th style="text-align:right">1인 회비</th><th style="text-align:right">소계</th><th></th></tr></thead><tbody>${incomeRows||'<tr><td colspan="5" style="color:var(--tl);font-size:.82rem;text-align:center;padding:.75rem">그룹을 추가해 주세요</td></tr>'}${guestRows}</tbody><tfoot><tr><td colspan="3">총 회비 합계</td><td style="text-align:right;font-weight:700;color:var(--ac);font-size:.95rem">${fmtW(totalIncome)}</td><td></td></tr></tfoot></table></div>
@@ -3876,12 +3883,10 @@ function renderFeesDashboard() {
       <div style="overflow-x:auto"><table class="m-table fee-table"><thead><tr><th>항목</th>${sessionCols}<th style="text-align:right">합계</th><th></th></tr></thead><tbody>${expenseRows||'<tr><td colspan="5" style="color:var(--tl);font-size:.82rem;text-align:center;padding:.75rem">항목을 추가해 주세요</td></tr>'}</tbody><tfoot><tr><td>합계</td>${colTotalCells}<td style="text-align:right;font-weight:700;color:#ef4444">${fmtW(totalExpense)}</td><td></td></tr></tfoot></table></div>
     </div>
     <div class="card"><div class="card-title">결산</div>
-      <div style="display:flex;gap:2rem;flex-wrap:wrap;align-items:center">
-        <div style="text-align:center"><div style="font-size:.75rem;color:var(--tl);margin-bottom:.25rem">총 수입</div><div style="font-size:1.2rem;font-weight:700;color:var(--ac)">${fmtW(totalIncome)}</div></div>
-        <div style="font-size:1.5rem;color:var(--tl)">−</div>
-        <div style="text-align:center"><div style="font-size:.75rem;color:var(--tl);margin-bottom:.25rem">총 지출</div><div style="font-size:1.2rem;font-weight:700;color:#ef4444">${fmtW(totalExpense)}</div></div>
-        <div style="font-size:1.5rem;color:var(--tl)">=</div>
-        <div style="text-align:center"><div style="font-size:.75rem;color:var(--tl);margin-bottom:.25rem">남은 비용</div><div style="font-size:1.4rem;font-weight:700;color:${balanceColor}">${fmtW(balance)}</div></div>
+      <div class="stat-row" style="margin:0">
+        <div class="stat"><div class="stat-label">총 수입</div><div class="stat-val" style="color:var(--ac)">${fmtW(totalIncome)}</div></div>
+        <div class="stat"><div class="stat-label">총 지출</div><div class="stat-val" style="color:#ef4444">${fmtW(totalExpense)}</div></div>
+        <div class="stat"><div class="stat-label">남은 비용</div><div class="stat-val" style="color:${balanceColor}">${fmtW(balance)}</div></div>
       </div>
     </div>`;
 }
