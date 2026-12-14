@@ -3916,27 +3916,22 @@ function feeUpdateExpense(si,ei,ci,val) { const item=feeData(si).expenseItems[ei
 
 function settleSession(si, ci) {
   const s = membersData.seasons[si];
-  const regulars = s.members.filter(m => !m.note.includes('게스트'));
-  let totalFines = 0;
-  regulars.forEach(m => {
-    const amt = parseAmt(m.att[ci] || '');
-    if (amt < 0) totalFines += amt;
-  });
-  if (totalFines === 0) { alert('이 회차에 분배할 벌금이 없어요.'); return; }
-  const attendeeIdxs = [];
-  s.members.forEach((m, idx) => {
-    if (!m.note.includes('게스트') && m.att[ci] === 'O') attendeeIdxs.push(idx);
-  });
-  if (attendeeIdxs.length === 0) { alert('출석 인원이 없어요.'); return; }
+  const regulars = s.members.filter(m => !(m.note||'').includes('게스트'));
+  const totalFines = regulars.reduce((t, m) => { const a = parseAmt(m.att[ci] || ''); return a < 0 ? t + a : t; }, 0);
+  if (totalFines === 0) { toast('이 회차에 나눌 벌금이 없어요.', true); return; }
+  const attendees = regulars.filter(m => m.att[ci] === 'O' || parseAmt(m.att[ci] || '') > 0);
+  if (!attendees.length) { toast('출석 인원이 없어요.', true); return; }
   const total = Math.abs(totalFines);
-  const base = Math.floor(total / attendeeIdxs.length);
-  let leftover = total - base * attendeeIdxs.length;
-  attendeeIdxs.forEach(idx => {
+  const base = Math.floor(total / attendees.length);
+  let leftover = total - base * attendees.length;
+  attendees.forEach(m => {
     const extra = leftover > 0 ? 1 : 0;
     if (extra) leftover--;
-    s.members[idx].att[ci] = String(base + extra);
+    m.att[ci] = String(base + extra);
   });
   renderMemberSeason(si);
+  saveMembersData(false);
+  toast(`${s.sessions[ci]?.n || ''} 정산 완료 · 출석 ${attendees.length}명에게 ₩${base.toLocaleString()}씩`);
 }
 
 function deleteSeason(i) {
@@ -3961,7 +3956,7 @@ function renderMemberSeason(si) {
   const sc = s.sessions.length;
   const thSessions = s.sessions.map((ss, ci) =>
     `<th>${ss.n}<br><small style="font-weight:400;opacity:.7">${ss.d}</small><br>
-    <button onclick="event.stopPropagation();settleSession(${si},${ci})" style="font-size:.62rem;padding:.1rem .35rem;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:3px;cursor:pointer;margin-top:.2rem">정산</button></th>`
+    <button onclick="event.stopPropagation();settleSession(${si},${ci})" class="btn btn-ghost btn-sm" title="이 회차 벌금을 출석자에게 나눠요" style="font-size:.66rem;padding:.12rem .55rem;margin-top:.3rem;color:var(--ac);border-color:rgba(45,107,228,.35);background:var(--wh)">정산</button></th>`
   ).join('');
 
   const rows = s.members.map((m, mi) => {
