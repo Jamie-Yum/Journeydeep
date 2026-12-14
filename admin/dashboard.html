@@ -299,7 +299,6 @@ tr:hover td{background:rgba(37,99,235,.02)}
   <div class="admin-logo"><b>조니딥</b><small>ADMIN</small></div>
   <nav class="admin-tabs" id="adminTabs">
     <button data-tab="s9sessions" class="on" onclick="showPanel('s9sessions',this)">회차 관리</button>
-    <button data-tab="slides" onclick="showPanel('slides',this)">슬라이드</button>
     <button data-tab="homepage" onclick="showPanel('homepage',this)">미디어</button>
     <button data-tab="gallery" onclick="showPanel('gallery',this)">갤러리</button>
     <button data-tab="programs" onclick="showPanel('programs',this)">프로그램</button>
@@ -899,20 +898,6 @@ tr:hover td{background:rgba(37,99,235,.02)}
     </div>
   </div>
 
-  <!-- 슬라이드 패널 -->
-  <div id="panel-slides" class="panel">
-    <div class="section-head">
-      <div class="section-head-left">
-        <div class="eyebrow">Slideshow</div>
-        <h2>세션 슬라이드</h2>
-        <p class="section-desc">회차별 발제문을 슬라이드로 띄워요. 발제문이 등록된 회차만 실행할 수 있어요.</p>
-      </div>
-      <button class="mn-btn ghost" onclick="loadSlidePanel()">새로고침</button>
-    </div>
-    <div class="slide-grid" id="slide-grid">
-      <div style="color:var(--tl);font-size:.88rem">불러오는 중...</div>
-    </div>
-  </div>
 
 </main>
 </div>
