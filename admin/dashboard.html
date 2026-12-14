@@ -277,6 +277,28 @@ tr:hover td{background:rgba(37,99,235,.02)}
 .att-popup-input:focus{border-color:var(--ac)}
 .att-cell{cursor:pointer!important}
 .att-cell:hover{background:rgba(45,107,228,.08)!important}
+/* 서브 탭 */
+.media-stab{background:none;border:none;padding:.55rem 1.1rem;font-size:.85rem;font-weight:600;color:var(--tl);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-2px;transition:color .15s,border-color .15s}
+.media-stab:hover{color:var(--ts)}
+.media-stab.active{color:var(--ac);border-bottom-color:var(--ac)}
+
+/* 프로그램 아코디언 목록 */
+.pg-row{border:1px solid var(--be);border-radius:var(--r-sm);overflow:hidden;margin-bottom:.5rem}
+.pg-row-head{display:flex;align-items:center;gap:.75rem;padding:.7rem 1rem;cursor:pointer;background:var(--wh);transition:background .12s}
+.pg-row-head:hover{background:var(--bg)}
+.pg-row-head .pg-current-badge{font-size:.6rem;font-weight:800;background:var(--ac);color:#fff;padding:.1rem .4rem;border-radius:2px;letter-spacing:.06em}
+.pg-row-head .pg-title{font-size:.9rem;font-weight:700;color:var(--ts);flex:1}
+.pg-row-head .pg-date{font-size:.75rem;color:var(--tl)}
+.pg-row-body{display:none;padding:1rem 1rem 1rem;border-top:1px solid var(--be);background:var(--bg)}
+.pg-row-body.open{display:block}
+.pg-detail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.5rem .75rem;margin-bottom:.85rem}
+.pg-detail-item label{font-size:.7rem;color:var(--tl);font-weight:600;display:block;margin-bottom:.15rem}
+.pg-detail-item span{font-size:.82rem;color:var(--ts)}
+
+/* 프로그램 모달 */
+#pg_modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+#pg_modal.open{display:flex}
+#pg_modal_box{background:#fff;border-radius:12px;width:100%;max-width:680px;padding:1.75rem;position:relative;margin:auto}
 </style>
 </head>
 <body>
@@ -300,12 +322,10 @@ tr:hover td{background:rgba(37,99,235,.02)}
   <nav class="admin-tabs" id="adminTabs">
     <button data-tab="s9sessions" class="on" onclick="showPanel('s9sessions',this)">회차 관리</button>
     <button data-tab="homepage" onclick="showPanel('homepage',this)">미디어</button>
-    <button data-tab="gallery" onclick="showPanel('gallery',this)">갤러리</button>
     <button data-tab="programs" onclick="showPanel('programs',this)">프로그램</button>
     <button data-tab="columns" onclick="showPanel('columns',this)">칼럼</button>
     <button data-tab="books" onclick="showPanel('books',this)">책</button>
-    <button data-tab="applications" onclick="showPanel('applications',this)">신청</button>
-    <button data-tab="members" onclick="showPanel('members',this)">회원</button>
+    <button data-tab="members" onclick="showPanel('members',this)">회원·신청</button>
     <button data-tab="navcfg" onclick="showPanel('navcfg',this)">설정</button>
   </nav>
   <div class="bar-r">
@@ -341,42 +361,13 @@ tr:hover td{background:rgba(37,99,235,.02)}
       <div class="page-sub">새로운 프로그램 소개 페이지를 만들고 관리해요</div>
     </div>
     <div class="card">
-      <div class="card-title">새 프로그램 추가</div>
-      <div class="form-grid">
-        <div class="field"><label>프로그램 제목 *</label><input id="pg_title" placeholder="예: 조직문화 워크숍"></div>
-        <div class="field"><label>배지 텍스트</label><input id="pg_badge" placeholder="예: WORKSHOP · 2026"></div>
-        <div class="field field-full"><label>부제목</label><input id="pg_subtitle" placeholder="예: 조직문화 설계와 실행"></div>
-        <div class="field field-full"><label>소개 내용</label><textarea id="pg_desc" placeholder="프로그램을 소개해 주세요."></textarea></div>
-        <div class="field"><label>시작일</label><input id="pg_start" placeholder="예: 2026.08.08"></div>
-        <div class="field"><label>종료일</label><input id="pg_end" placeholder="예: 2026.12.12"></div>
-        <div class="field"><label>모임 시간</label><input id="pg_meeting_time" placeholder="예: 매주 토요일 오전 10시"></div>
-        <div class="field"><label>장소</label><input id="pg_venue" placeholder="예: 을지로 스푼하우스"></div>
-        <div class="field"><label>정규멤버 회비 — 신규</label><input id="pg_fee_member" placeholder="예: 150,000원"></div>
-        <div class="field"><label>정규멤버 회비 — 기존</label><input id="pg_fee_member_existing" placeholder="예: 130,000원"></div>
-        <div class="field"><label>게스트 회비 — 신규</label><input id="pg_fee_guest" placeholder="예: 120,000원"></div>
-        <div class="field"><label>게스트 회비 — 기존</label><input id="pg_fee_guest_existing" placeholder="예: 100,000원"></div>
-        <div class="field"><label>정원</label><input id="pg_capacity" placeholder="예: 최대 12명"></div>
-        <div class="field"><label>신청 링크</label><input id="pg_apply" placeholder="https://..."></div>
-        <div class="field"><label>프로그램 페이지 URL <span style="font-weight:400;color:var(--tl)">(별도 페이지가 있는 경우)</span></label><input id="pg_page_url" placeholder="/program/jd.html"></div>
-        <div class="field field-full">
-          <label>히어로 배경 이미지 <span style="font-weight:400;color:var(--tl)">(프로그램 페이지 상단 배경)</span></label>
-          <div style="display:flex;gap:.5rem;align-items:center">
-            <input id="pg_image" placeholder="https://..." style="flex:1">
-            <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('pg_image_file').click()">📁 업로드</button>
-            <input type="file" id="pg_image_file" accept="image/*" style="display:none" onchange="inlineUpload(this.files[0],'pg_image','pg_image_preview');this.value=''">
-          </div>
-          <img id="pg_image_preview" src="" style="display:none;margin-top:.5rem;max-height:120px;object-fit:cover;border:1px solid var(--be);width:100%">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+        <div class="card-title" style="margin:0">등록된 프로그램 <span id="pg_count" style="font-size:.8rem;font-weight:400;color:var(--tl)"></span></div>
+        <div style="display:flex;gap:.5rem">
+          <button class="btn btn-ghost btn-sm" onclick="loadPrograms()">새로고침</button>
+          <button class="btn btn-primary btn-sm" onclick="pgOpenModal()">+ 새 프로그램</button>
         </div>
       </div>
-      <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
-        <span id="pg_form_status" style="font-size:.82rem;font-weight:600;color:var(--ac)"></span>
-        <button class="btn btn-primary" id="pg_save_btn" onclick="saveProgram()">저장하기</button>
-        <button class="btn btn-ghost" id="pg_cancel_btn" style="display:none" onclick="pgClearForm()">취소</button>
-        <button class="btn btn-ghost" onclick="previewProgram()">👁 미리보기</button>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-title">등록된 프로그램 <button class="btn btn-ghost btn-sm" onclick="loadPrograms()">새로고침</button></div>
       <div id="pg_list"><div style="color:var(--tl);font-size:.88rem">불러오는 중...</div></div>
     </div>
   </div>
@@ -451,91 +442,145 @@ tr:hover td{background:rgba(37,99,235,.02)}
     </div>
   </div>
 
-  <!-- 신청 현황 -->
-  <div id="panel-applications" class="panel">
-    <div class="page-header">
-      <div class="page-title">신청 현황</div>
-      <div class="page-sub">접수된 신청을 확인해요</div>
-    </div>
-    <!-- 요약 카드 -->
-    <div id="app_summary" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem"></div>
-    <div class="card">
-      <div class="card-title">
-        <span>신청 목록 <span id="app_count" style="font-size:.8rem;font-weight:400;color:var(--tl)"></span></span>
-        <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
-          <select id="app_filter" onchange="loadApplications()" style="width:auto;padding:.4rem .75rem;font-size:.82rem">
-            <option value="">전체</option>
-          </select>
-          <button class="btn btn-ghost btn-sm" onclick="loadApplications()">새로고침</button>
-          <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ CSV</button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>시즌</th><th>성함</th><th class="app-col-hide">전화번호</th><th class="app-col-hide">신청일</th><th>관리</th></tr></thead>
-          <tbody id="app_tbody"><tr><td colspan="5" style="text-align:center;color:var(--tl)">불러오는 중...</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
 
   <!-- 이미지 -->
   <!-- 홈화면 사진 -->
   <div id="panel-homepage" class="panel">
-    <div class="page-header">
-      <div class="page-title">미디어 관리</div>
-      <div class="page-sub">홈화면 사진과 이미지 리소스를 관리해요</div>
+    <div class="page-header" style="margin-bottom:0;padding-bottom:.5rem">
+      <div class="page-title">미디어</div>
+      <div class="page-sub">홈 사진, 갤러리, 사이트 설정을 한 곳에서 관리해요</div>
     </div>
-    <div class="card">
-      <div class="card-title">모임 공개 설정</div>
-      <p style="font-size:.85rem;color:var(--tl);margin-bottom:1.25rem">홈페이지에서 각 모임 카드의 공개 여부를 설정해요. 비공개 시 섹션이 숨겨집니다.</p>
-      <div style="display:flex;flex-direction:column;gap:.85rem" id="commVisToggles">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--bd)">
+
+    <!-- 서브 탭 -->
+    <div style="display:flex;gap:0;border-bottom:2px solid var(--be);margin-bottom:1.5rem">
+      <button class="media-stab active" onclick="switchMediaTab('photos',this)">🖼 홈 사진</button>
+      <button class="media-stab" onclick="switchMediaTab('gallery',this)">📸 갤러리</button>
+      <button class="media-stab" onclick="switchMediaTab('settings',this)">⚙ 설정</button>
+    </div>
+
+    <!-- 서브 패널: 홈 사진 -->
+    <div id="msp-photos">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
           <div>
-            <div style="font-weight:600;font-size:.88rem;color:var(--dk)">🤖 YES AI CAN</div>
-            <div style="font-size:.75rem;color:var(--tl)">AI 활용 실전 모임</div>
+            <div class="card-title" style="margin:0 0 .2rem">홈 사진 교체</div>
+            <p style="font-size:.82rem;color:var(--tl);margin:0">카드를 호버하면 파일 선택·앨범 버튼이 나타나요</p>
           </div>
-          <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
-            <input type="checkbox" id="tog-yes-ai-can" style="width:16px;height:16px;accent-color:var(--ac)" onchange="saveCommVisibility()">
-            <span id="tog-yes-ai-can-lbl" style="font-size:.8rem;color:var(--tl)">비공개</span>
-          </label>
+          <button class="btn btn-ghost btn-sm" onclick="loadHomepagePhotos()">새로고침</button>
         </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--bd)">
-          <div>
-            <div style="font-weight:600;font-size:.88rem;color:var(--dk)">🎯 FUNCILITATION</div>
-            <div style="font-size:.75rem;color:var(--tl)">퍼실리테이션 실전 모임</div>
+        <div id="hp_grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.25rem"></div>
+      </div>
+    </div>
+
+    <!-- 서브 패널: 갤러리 -->
+    <div id="msp-gallery" style="display:none">
+      <div class="card">
+        <div class="card-title">사진 추가</div>
+        <div style="display:flex;flex-direction:column;gap:.85rem">
+          <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+            <div style="display:flex;flex-direction:column;gap:.3rem;flex:1;min-width:160px">
+              <label class="form-label">프로그램 선택 *</label>
+              <select class="form-input" id="gl_season_sel" onchange="glOnSeasonSel()">
+                <option value="">프로그램 선택...</option>
+              </select>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:.3rem;flex:1;min-width:120px" id="gl_session_sel_wrap">
+              <label class="form-label">회차 선택</label>
+              <select class="form-input" id="gl_session_sel">
+                <option value="">회차 선택...</option>
+              </select>
+            </div>
+            <div style="display:none;flex-direction:column;gap:.3rem;flex:1;min-width:160px" id="gl_season_custom_wrap">
+              <label class="form-label">시즌 직접 입력</label>
+              <input class="form-input" id="gl_season_custom" placeholder="예: 시즌9">
+            </div>
           </div>
-          <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
-            <input type="checkbox" id="tog-funcilitation" style="width:16px;height:16px;accent-color:var(--ac)" onchange="saveCommVisibility()">
-            <span id="tog-funcilitation-lbl" style="font-size:.8rem;color:var(--tl)">비공개</span>
-          </label>
+          <div class="img-upload-area" onclick="glCheckSeasonAndUpload()" id="gl_drop_zone" style="margin-top:.25rem">
+            <input type="file" id="gl_file" accept="image/*" multiple style="display:none" onchange="glUploadFiles(this.files);this.value=''">
+            <div style="font-size:2rem;margin-bottom:.75rem">📸</div>
+            <div style="font-weight:600;color:var(--ts);margin-bottom:.25rem">클릭하거나 사진을 드래그해서 업로드</div>
+            <div style="font-size:.82rem;color:var(--tl)">프로그램 선택 후 · 여러 장 동시 업로드 가능</div>
+          </div>
+          <div id="gl_upload_status" style="display:none;font-size:.88rem;font-weight:600;color:var(--ac)"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
+          <div class="card-title" style="margin:0">등록된 사진 <span id="gl_count" style="font-size:.8rem;font-weight:400;color:var(--tl)"></span></div>
+          <div style="display:flex;gap:.4rem">
+            <button class="btn btn-ghost btn-sm" id="gl_fav_btn" onclick="glToggleFavOnly()" title="즐겨찾기만 보기">☆</button>
+            <button class="btn btn-ghost btn-sm" id="gl_select_btn" onclick="glToggleSelectMode()">선택</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadGallery()">새로고침</button>
+            <button class="btn btn-ghost btn-sm" onclick="glRecompressLarge()" title="1MB 초과 사진 재압축" style="color:var(--ac);font-weight:600">🗜 재압축</button>
+          </div>
+        </div>
+        <div id="gl_bulk_bar" style="display:none;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.6rem .8rem;background:var(--surface2);border-radius:8px;margin-bottom:.75rem">
+          <span id="gl_sel_count" style="font-size:.83rem;font-weight:600;color:var(--ts);white-space:nowrap">0장 선택</span>
+          <button class="btn btn-ghost btn-sm" onclick="glSelectAll()">전체 선택</button>
+          <button class="btn btn-ghost btn-sm" onclick="glDeselectAll()">선택 해제</button>
+          <div style="width:1px;height:1.2rem;background:var(--be);margin:0 .2rem"></div>
+          <button class="btn btn-ghost btn-sm" onclick="glBulkSetVisible(true)">공개</button>
+          <button class="btn btn-ghost btn-sm" onclick="glBulkSetVisible(false)">비공개</button>
+          <button class="btn btn-ghost btn-sm" onclick="glBulkMove()" style="color:var(--ac);font-weight:600">이동</button>
+          <button class="btn btn-ghost btn-sm" onclick="glBulkDelete()" style="color:var(--danger)">삭제</button>
+        </div>
+        <div id="gl_season_tabs" style="display:flex;gap:0;border-bottom:1px solid var(--be);overflow-x:auto;padding-bottom:0"></div>
+        <div id="gl_session_tabs" style="display:none;gap:0;border-bottom:1px solid var(--be);margin-bottom:1.25rem;overflow-x:auto;padding-bottom:0;padding-top:.1rem;background:var(--surface2)"></div>
+        <div id="gl_grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;max-height:60vh;overflow-y:auto;padding-right:.25rem">
+          <div style="color:var(--tl);font-size:.88rem">불러오는 중...</div>
         </div>
       </div>
     </div>
-    <div class="card">
-      <div class="card-title">모바일 히어로 높이</div>
-      <p style="font-size:.85rem;color:var(--tl);margin-bottom:1.25rem">모바일(900px 이하)에서 히어로 섹션의 높이를 조절해요.</p>
-      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
-        <input type="range" id="hero_mobile_h_range" min="30" max="100" value="60" style="flex:1;min-width:160px;accent-color:var(--ac)" oninput="document.getElementById('hero_mobile_h_label').textContent=this.value+'vh'">
-        <span id="hero_mobile_h_label" style="font-size:.95rem;font-weight:700;color:var(--ac);min-width:3rem">60vh</span>
-        <button class="btn btn-primary" style="padding:.5rem 1.25rem;font-size:.85rem" onclick="saveHeroMobileH()">저장</button>
+
+    <!-- 서브 패널: 설정 -->
+    <div id="msp-settings" style="display:none">
+      <div class="card">
+        <div class="card-title">모임 공개 설정</div>
+        <p style="font-size:.85rem;color:var(--tl);margin-bottom:1.25rem">홈페이지에서 각 모임 카드의 공개 여부를 설정해요.</p>
+        <div style="display:flex;flex-direction:column;gap:.85rem" id="commVisToggles">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--bd)">
+            <div>
+              <div style="font-weight:600;font-size:.88rem;color:var(--dk)">🤖 YES AI CAN</div>
+              <div style="font-size:.75rem;color:var(--tl)">AI 활용 실전 모임</div>
+            </div>
+            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+              <input type="checkbox" id="tog-yes-ai-can" style="width:16px;height:16px;accent-color:var(--ac)" onchange="saveCommVisibility()">
+              <span id="tog-yes-ai-can-lbl" style="font-size:.8rem;color:var(--tl)">비공개</span>
+            </label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--bd)">
+            <div>
+              <div style="font-weight:600;font-size:.88rem;color:var(--dk)">🎯 FUNCILITATION</div>
+              <div style="font-size:.75rem;color:var(--tl)">퍼실리테이션 실전 모임</div>
+            </div>
+            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+              <input type="checkbox" id="tog-funcilitation" style="width:16px;height:16px;accent-color:var(--ac)" onchange="saveCommVisibility()">
+              <span id="tog-funcilitation-lbl" style="font-size:.8rem;color:var(--tl)">비공개</span>
+            </label>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="card">
-      <div class="card-title">사진 교체</div>
-      <p style="font-size:.85rem;color:var(--tl);margin-bottom:1.5rem">사진을 클릭하거나 새 파일을 선택하면 바로 업로드되고 홈화면에 반영돼요.</p>
-      <div id="hp_grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.25rem"></div>
-    </div>
-    <div class="card">
-      <div class="card-title">이미지 업로드 <span style="font-size:.8rem;font-weight:400;color:var(--tl)">— URL 복사해서 사용</span></div>
-      <div class="img-upload-area" onclick="document.getElementById('imgInput').click()" id="dropZone">
-        <input type="file" id="imgInput" accept="image/*" multiple onchange="uploadImages(this.files)">
-        <div style="font-size:2rem;margin-bottom:.75rem">📁</div>
-        <div style="font-weight:600;color:var(--ts);margin-bottom:.25rem">클릭하거나 이미지를 드래그해서 업로드</div>
-        <div style="font-size:.82rem;color:var(--tl)">JPG, PNG, GIF, WEBP 지원</div>
+      <div class="card">
+        <div class="card-title">모바일 히어로 높이</div>
+        <p style="font-size:.85rem;color:var(--tl);margin-bottom:1.25rem">모바일(900px 이하)에서 히어로 섹션의 높이를 조절해요.</p>
+        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+          <input type="range" id="hero_mobile_h_range" min="30" max="100" value="60" style="flex:1;min-width:160px;accent-color:var(--ac)" oninput="document.getElementById('hero_mobile_h_label').textContent=this.value+'vh'">
+          <span id="hero_mobile_h_label" style="font-size:.95rem;font-weight:700;color:var(--ac);min-width:3rem">60vh</span>
+          <button class="btn btn-primary" style="padding:.5rem 1.25rem;font-size:.85rem" onclick="saveHeroMobileH()">저장</button>
+        </div>
       </div>
-      <div id="upload_progress" style="display:none;margin-top:1rem">
-        <div style="font-size:.88rem;color:var(--ac);font-weight:600" id="upload_msg">업로드 중...</div>
+      <div class="card">
+        <div class="card-title">이미지 업로드 <span style="font-size:.8rem;font-weight:400;color:var(--tl)">— URL 복사해서 사용</span></div>
+        <div class="img-upload-area" onclick="document.getElementById('imgInput').click()" id="dropZone">
+          <input type="file" id="imgInput" accept="image/*" multiple onchange="uploadImages(this.files)">
+          <div style="font-size:2rem;margin-bottom:.75rem">📁</div>
+          <div style="font-weight:600;color:var(--ts);margin-bottom:.25rem">클릭하거나 이미지를 드래그해서 업로드</div>
+          <div style="font-size:.82rem;color:var(--tl)">JPG, PNG, GIF, WEBP 지원</div>
+        </div>
+        <div id="upload_progress" style="display:none;margin-top:1rem">
+          <div style="font-size:.88rem;color:var(--ac);font-weight:600" id="upload_msg">업로드 중...</div>
+        </div>
+        <div id="img_grid" class="img-grid" style="margin-top:1.25rem"></div>
       </div>
     </div>
   </div>
@@ -826,80 +871,91 @@ tr:hover td{background:rgba(37,99,235,.02)}
 
   <!-- 회원 관리 -->
   <div id="panel-members" class="panel">
-    <div class="page-header">
-      <div class="page-title">회원 관리</div>
-      <div class="page-sub">시즌별 회원 출석 및 정산을 관리해요. 셀을 클릭하면 바로 수정할 수 있어요.</div>
+    <div class="page-header" style="margin-bottom:0;padding-bottom:.5rem">
+      <div class="page-title">회원·신청</div>
+      <div class="page-sub">회원 출석·정산과 신청 현황을 함께 관리해요</div>
     </div>
-    <div class="m-tabs" id="member_tabs"></div>
-    <div id="member_content"><div style="color:var(--tl);font-size:.88rem">불러오는 중...</div></div>
-  </div>
 
-  <!-- 갤러리 -->
-  <div id="panel-gallery" class="panel">
-    <div class="page-header">
-      <div class="page-title">갤러리 관리</div>
-      <div class="page-sub">홈화면 "함께한 순간들" 마퀴에 표시될 사진을 시즌별로 관리해요</div>
+    <!-- 서브 탭 -->
+    <div style="display:flex;gap:0;border-bottom:2px solid var(--be);margin-bottom:1.5rem">
+      <button class="media-stab active" onclick="switchMembersTab('members',this)">👤 회원</button>
+      <button class="media-stab" onclick="switchMembersTab('applications',this)">📋 신청 현황</button>
     </div>
-    <div class="card">
-      <div class="card-title">사진 추가</div>
-      <div style="display:flex;flex-direction:column;gap:.85rem">
-        <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
-          <div style="display:flex;flex-direction:column;gap:.3rem;flex:1;min-width:160px">
-            <label class="form-label">프로그램 선택 *</label>
-            <select class="form-input" id="gl_season_sel" onchange="glOnSeasonSel()">
-              <option value="">프로그램 선택...</option>
-            </select>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:.3rem;flex:1;min-width:120px" id="gl_session_sel_wrap">
-            <label class="form-label">회차 선택</label>
-            <select class="form-input" id="gl_session_sel">
-              <option value="">회차 선택...</option>
-            </select>
-          </div>
-          <div style="display:none;flex-direction:column;gap:.3rem;flex:1;min-width:160px" id="gl_season_custom_wrap">
-            <label class="form-label">시즌 직접 입력</label>
-            <input class="form-input" id="gl_season_custom" placeholder="예: 시즌9">
-          </div>
-        </div>
-        <div class="img-upload-area" onclick="glCheckSeasonAndUpload()" id="gl_drop_zone" style="margin-top:.25rem">
-          <input type="file" id="gl_file" accept="image/*" multiple style="display:none" onchange="glUploadFiles(this.files);this.value=''">
-          <div style="font-size:2rem;margin-bottom:.75rem">📸</div>
-          <div style="font-weight:600;color:var(--ts);margin-bottom:.25rem">클릭하거나 사진을 드래그해서 업로드</div>
-          <div style="font-size:.82rem;color:var(--tl)">프로그램 선택 후 · 여러 장 동시 업로드 가능</div>
-        </div>
-        <div id="gl_upload_status" style="display:none;font-size:.88rem;font-weight:600;color:var(--ac)"></div>
-      </div>
+
+    <!-- 회원 서브 패널 -->
+    <div id="msp-members">
+      <div class="m-tabs" id="member_tabs"></div>
+      <div id="member_content"><div style="color:var(--tl);font-size:.88rem">불러오는 중...</div></div>
     </div>
-    <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
-        <div class="card-title" style="margin:0">등록된 사진 <span id="gl_count" style="font-size:.8rem;font-weight:400;color:var(--tl)"></span></div>
-        <div style="display:flex;gap:.4rem">
-          <button class="btn btn-ghost btn-sm" id="gl_fav_btn" onclick="glToggleFavOnly()" title="즐겨찾기만 보기">☆</button>
-          <button class="btn btn-ghost btn-sm" id="gl_select_btn" onclick="glToggleSelectMode()">선택</button>
-          <button class="btn btn-ghost btn-sm" onclick="loadGallery()">새로고침</button>
-          <button class="btn btn-ghost btn-sm" onclick="glRecompressLarge()" title="1MB 초과 사진 재압축" style="color:var(--ac);font-weight:600">🗜 재압축</button>
+
+    <!-- 신청 서브 패널 -->
+    <div id="msp-applications" style="display:none">
+      <div id="app_summary" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem"></div>
+      <div class="card">
+        <div class="card-title">
+          <span>신청 목록 <span id="app_count" style="font-size:.8rem;font-weight:400;color:var(--tl)"></span></span>
+          <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+            <select id="app_filter" onchange="loadApplications()" style="width:auto;padding:.4rem .75rem;font-size:.82rem">
+              <option value="">전체</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="loadApplications()">새로고침</button>
+            <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ CSV</button>
+          </div>
         </div>
-      </div>
-      <div id="gl_bulk_bar" style="display:none;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.6rem .8rem;background:var(--surface2);border-radius:8px;margin-bottom:.75rem">
-        <span id="gl_sel_count" style="font-size:.83rem;font-weight:600;color:var(--ts);white-space:nowrap">0장 선택</span>
-        <button class="btn btn-ghost btn-sm" onclick="glSelectAll()">전체 선택</button>
-        <button class="btn btn-ghost btn-sm" onclick="glDeselectAll()">선택 해제</button>
-        <div style="width:1px;height:1.2rem;background:var(--be);margin:0 .2rem"></div>
-        <button class="btn btn-ghost btn-sm" onclick="glBulkSetVisible(true)">공개</button>
-        <button class="btn btn-ghost btn-sm" onclick="glBulkSetVisible(false)">비공개</button>
-        <button class="btn btn-ghost btn-sm" onclick="glBulkMove()" style="color:var(--ac);font-weight:600">이동</button>
-        <button class="btn btn-ghost btn-sm" onclick="glBulkDelete()" style="color:var(--danger)">삭제</button>
-      </div>
-      <div id="gl_season_tabs" style="display:flex;gap:0;border-bottom:1px solid var(--be);overflow-x:auto;padding-bottom:0"></div>
-      <div id="gl_session_tabs" style="display:none;gap:0;border-bottom:1px solid var(--be);margin-bottom:1.25rem;overflow-x:auto;padding-bottom:0;padding-top:.1rem;background:var(--surface2)"></div>
-      <div id="gl_grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;max-height:60vh;overflow-y:auto;padding-right:.25rem">
-        <div style="color:var(--tl);font-size:.88rem">불러오는 중...</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>시즌</th><th>성함</th><th class="app-col-hide">전화번호</th><th class="app-col-hide">신청일</th><th>관리</th></tr></thead>
+            <tbody id="app_tbody"><tr><td colspan="5" style="text-align:center;color:var(--tl)">불러오는 중...</td></tr></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
 
 
 </main>
+</div>
+
+<!-- 프로그램 등록/수정 모달 -->
+<div id="pg_modal" onclick="if(event.target===this)pgCloseModal()">
+  <div id="pg_modal_box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+      <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:1.05rem" id="pg_modal_title">새 프로그램 추가</div>
+      <button onclick="pgCloseModal()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--tl)">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>프로그램 제목 *</label><input id="pg_title" placeholder="예: 조직문화 워크숍"></div>
+      <div class="field"><label>배지 텍스트</label><input id="pg_badge" placeholder="예: WORKSHOP · 2026"></div>
+      <div class="field field-full"><label>부제목</label><input id="pg_subtitle" placeholder="예: 조직문화 설계와 실행"></div>
+      <div class="field field-full"><label>소개 내용</label><textarea id="pg_desc" placeholder="프로그램을 소개해 주세요." style="height:80px"></textarea></div>
+      <div class="field"><label>시작일</label><input id="pg_start" placeholder="예: 2026.08.08"></div>
+      <div class="field"><label>종료일</label><input id="pg_end" placeholder="예: 2026.12.12"></div>
+      <div class="field"><label>모임 시간</label><input id="pg_meeting_time" placeholder="예: 매주 토요일 오전 10시"></div>
+      <div class="field"><label>장소</label><input id="pg_venue" placeholder="예: 을지로 스푼하우스"></div>
+      <div class="field"><label>정규멤버 회비 — 신규</label><input id="pg_fee_member" placeholder="예: 150,000원"></div>
+      <div class="field"><label>정규멤버 회비 — 기존</label><input id="pg_fee_member_existing" placeholder="예: 130,000원"></div>
+      <div class="field"><label>게스트 회비 — 신규</label><input id="pg_fee_guest" placeholder="예: 120,000원"></div>
+      <div class="field"><label>게스트 회비 — 기존</label><input id="pg_fee_guest_existing" placeholder="예: 100,000원"></div>
+      <div class="field"><label>정원</label><input id="pg_capacity" placeholder="예: 최대 12명"></div>
+      <div class="field"><label>신청 링크</label><input id="pg_apply" placeholder="https://..."></div>
+      <div class="field field-full"><label>프로그램 페이지 URL <span style="font-weight:400;color:var(--tl)">(별도 페이지가 있는 경우)</span></label><input id="pg_page_url" placeholder="/program/jd.html"></div>
+      <div class="field field-full">
+        <label>히어로 배경 이미지 <span style="font-weight:400;color:var(--tl)">(프로그램 페이지 상단 배경)</span></label>
+        <div style="display:flex;gap:.5rem;align-items:center">
+          <input id="pg_image" placeholder="https://..." style="flex:1">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('pg_image_file').click()">📁 업로드</button>
+          <input type="file" id="pg_image_file" accept="image/*" style="display:none" onchange="inlineUpload(this.files[0],'pg_image','pg_image_preview');this.value=''">
+        </div>
+        <img id="pg_image_preview" src="" style="display:none;margin-top:.5rem;max-height:100px;object-fit:cover;border:1px solid var(--be);width:100%;border-radius:6px">
+      </div>
+    </div>
+    <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--be)">
+      <span id="pg_form_status" style="font-size:.82rem;font-weight:600;color:var(--ac);flex:1"></span>
+      <button class="btn btn-ghost" id="pg_cancel_btn" style="display:none" onclick="pgClearForm()">새로 작성</button>
+      <button class="btn btn-ghost" onclick="previewProgram()">👁 미리보기</button>
+      <button class="btn btn-primary" id="pg_save_btn" onclick="saveProgram()">저장하기</button>
+    </div>
+  </div>
 </div>
 
 <!-- Toast -->
@@ -1125,10 +1181,9 @@ function showPanel(id, btn) {
   document.getElementById('panel-' + id).classList.add('on');
   if (btn) btn.classList.add('on');
   if (id === 'homepage') { loadHomepagePhotos(); loadHeroMobileH(); loadCommVisibility(); }
-  if (id === 'gallery') { loadGallery(); }
   if (id === 'navcfg') { loadNavCfg(); }
   if (id === 's9sessions') { loadS9Sessions(); }
-  if (id === 'slides') { loadSlidePanel(); }
+  if (id === 'members') { initMembers(); initApplications(); }
 }
 
 function doLogout() {
@@ -1902,38 +1957,76 @@ function pgFormData() {
   };
 }
 
+// 미디어 서브탭
+function switchMediaTab(tab, btn) {
+  ['photos','gallery','settings'].forEach(t => {
+    document.getElementById('msp-'+t).style.display = t===tab ? '' : 'none';
+  });
+  document.querySelectorAll('#panel-homepage .media-stab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (tab === 'gallery') loadGallery();
+  if (tab === 'settings') { loadHeroMobileH(); loadCommVisibility(); }
+}
+
+// 회원·신청 서브탭
+function switchMembersTab(tab, btn) {
+  document.getElementById('msp-members').style.display = tab==='members' ? '' : 'none';
+  document.getElementById('msp-applications').style.display = tab==='applications' ? '' : 'none';
+  document.querySelectorAll('#panel-members .media-stab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (tab === 'applications') loadApplications();
+}
+
+// 프로그램 모달
+function pgOpenModal(p) {
+  _editingProgramId = null;
+  PG_FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  const prev = document.getElementById('pg_image_preview'); if(prev){prev.src='';prev.style.display='none';}
+  document.getElementById('pg_modal_title').textContent = '새 프로그램 추가';
+  document.getElementById('pg_save_btn').textContent = '저장하기';
+  document.getElementById('pg_cancel_btn').style.display = 'none';
+  document.getElementById('pg_form_status').textContent = '';
+  if (p) {
+    document.getElementById('pg_title').value = p.title||'';
+    document.getElementById('pg_badge').value = p.badge||'';
+    document.getElementById('pg_subtitle').value = p.subtitle||'';
+    document.getElementById('pg_desc').value = p.description||'';
+    document.getElementById('pg_start').value = p.date_start||'';
+    document.getElementById('pg_end').value = p.date_end||'';
+    document.getElementById('pg_meeting_time').value = p.meeting_time||'';
+    document.getElementById('pg_venue').value = p.venue||'';
+    document.getElementById('pg_fee_member').value = p.fee_member||p.fee||'';
+    document.getElementById('pg_fee_member_existing').value = p.fee_member_existing||'';
+    document.getElementById('pg_fee_guest').value = p.fee_guest||'';
+    document.getElementById('pg_fee_guest_existing').value = p.fee_guest_existing||'';
+    document.getElementById('pg_capacity').value = p.capacity||'';
+    document.getElementById('pg_apply').value = p.apply_link||'';
+    document.getElementById('pg_page_url').value = p.page_url||'';
+    document.getElementById('pg_image').value = p.image_url||'';
+    if(prev && p.image_url){prev.src=p.image_url;prev.style.display='block';}
+    _editingProgramId = p.id;
+    document.getElementById('pg_modal_title').textContent = '프로그램 수정';
+    document.getElementById('pg_save_btn').textContent = '수정 저장';
+    document.getElementById('pg_cancel_btn').style.display = 'inline-flex';
+    document.getElementById('pg_form_status').textContent = `"${p.title}" 수정 중`;
+  }
+  document.getElementById('pg_modal').classList.add('open');
+}
+
+function pgCloseModal() {
+  document.getElementById('pg_modal').classList.remove('open');
+}
+
 function pgClearForm() {
-  PG_FIELDS.forEach(id => document.getElementById(id).value = '');
+  PG_FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
   _editingProgramId = null;
   document.getElementById('pg_save_btn').textContent = '저장하기';
   document.getElementById('pg_cancel_btn').style.display = 'none';
   document.getElementById('pg_form_status').textContent = '';
+  document.getElementById('pg_modal_title').textContent = '새 프로그램 추가';
 }
 
-function editProgram(p) {
-  document.getElementById('pg_title').value = p.title || '';
-  document.getElementById('pg_badge').value = p.badge || '';
-  document.getElementById('pg_subtitle').value = p.subtitle || '';
-  document.getElementById('pg_desc').value = p.description || '';
-  document.getElementById('pg_start').value = p.date_start || '';
-  document.getElementById('pg_end').value = p.date_end || '';
-  document.getElementById('pg_meeting_time').value = p.meeting_time || '';
-  document.getElementById('pg_venue').value = p.venue || '';
-  document.getElementById('pg_fee_member').value = p.fee_member || p.fee || '';
-  document.getElementById('pg_fee_member_existing').value = p.fee_member_existing || '';
-  document.getElementById('pg_fee_guest').value = p.fee_guest || '';
-  document.getElementById('pg_fee_guest_existing').value = p.fee_guest_existing || '';
-  document.getElementById('pg_capacity').value = p.capacity || '';
-  document.getElementById('pg_apply').value = p.apply_link || '';
-  document.getElementById('pg_page_url').value = p.page_url || '';
-  document.getElementById('pg_image').value = p.image_url || '';
-  const pgPrev = document.getElementById('pg_image_preview'); if(pgPrev){pgPrev.src=p.image_url||'';pgPrev.style.display=p.image_url?'block':'none';}
-  _editingProgramId = p.id;
-  document.getElementById('pg_save_btn').textContent = '수정 저장';
-  document.getElementById('pg_cancel_btn').style.display = 'inline-flex';
-  document.getElementById('pg_form_status').textContent = `"${p.title}" 수정 중`;
-  document.getElementById('pg_form_status').scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
+function editProgram(p) { pgOpenModal(p); }
 
 async function saveProgram() {
   const data = pgFormData();
@@ -1941,29 +2034,57 @@ async function saveProgram() {
   const ok = _editingProgramId
     ? await sbPatch('JD_programs', _editingProgramId, data)
     : await sbPost('JD_programs', { ...data, visible: true });
-  if (ok) { toast(_editingProgramId ? '수정됐어요 ✓' : '저장됐어요 ✓'); pgClearForm(); loadPrograms(); }
+  if (ok) { toast(_editingProgramId ? '수정됐어요 ✓' : '저장됐어요 ✓'); pgCloseModal(); pgClearForm(); loadPrograms(); }
   else toast('저장 중 오류가 발생했어요.', true);
 }
 
 async function loadPrograms() {
   const data = await (await fetch(`${SUPA_URL}/rest/v1/JD_programs?order=season_number.desc`, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } })).json();
   const el = document.getElementById('pg_list');
+  const cnt = document.getElementById('pg_count');
+  if (cnt) cnt.textContent = data.length ? `(${data.length}개)` : '';
   if (!data.length) { el.innerHTML = '<div style="color:var(--tl);font-size:.88rem">등록된 프로그램이 없어요.</div>'; return; }
-  el.innerHTML = '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem">' + data.map(p => `
-    <div style="border:1px solid rgba(100,116,139,.22);background:var(--bg);padding:.85rem 1rem;display:flex;flex-direction:column;gap:.5rem;position:relative">
-      ${p.is_current ? '<span style="position:absolute;top:.55rem;right:.55rem;font-size:.6rem;font-weight:700;background:var(--ac);color:#fff;padding:.1rem .35rem;letter-spacing:.06em">현재</span>' : ''}
-      <div>
-        ${p.badge ? `<div style="font-size:.68rem;font-weight:700;color:var(--ac);letter-spacing:.08em;margin-bottom:.2rem">${p.badge}</div>` : ''}
-        <div style="font-size:.88rem;font-weight:700;color:var(--ts);line-height:1.3">${p.title}</div>
-        ${(p.date_start||p.date_end) ? `<div style="font-size:.72rem;color:var(--tl);margin-top:.2rem">${p.date_start||''}${p.date_end?' ~ '+p.date_end:''}</div>` : ''}
+  el.innerHTML = data.map((p,i) => {
+    const pJson = JSON.stringify(p).replace(/'/g,"&#39;");
+    const dateStr = (p.date_start||p.date_end) ? `${p.date_start||''}${p.date_end?' ~ '+p.date_end:''}` : '';
+    return `
+    <div class="pg-row">
+      <div class="pg-row-head" onclick="pgToggle('pg-body-${i}',this)">
+        ${p.is_current ? '<span class="pg-current-badge">현재</span>' : ''}
+        ${p.badge ? `<span style="font-size:.7rem;font-weight:700;color:var(--ac)">${p.badge}</span>` : ''}
+        <span class="pg-title">${p.title}</span>
+        ${dateStr ? `<span class="pg-date">${dateStr}</span>` : ''}
+        <span style="font-size:.8rem;color:var(--tl);transition:transform .2s" id="pg-arr-${i}">▾</span>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:auto;padding-top:.4rem;border-top:1px solid rgba(100,116,139,.12)">
-        ${p.page_url ? `<a href="${p.page_url}" target="_blank" class="btn btn-ghost btn-sm" style="font-size:.68rem;padding:.2rem .45rem">페이지</a>` : ''}
-        ${p.apply_link ? `<a href="${p.apply_link}" target="_blank" class="btn btn-ghost btn-sm" style="font-size:.68rem;padding:.2rem .45rem">신청</a>` : ''}
-        <button class="btn btn-ghost btn-sm" style="font-size:.68rem;padding:.2rem .45rem" onclick='editProgram(${JSON.stringify(p).replace(/'/g,"&#39;")})'>수정</button>
-        <button class="btn btn-ghost btn-sm" style="font-size:.68rem;padding:.2rem .45rem;color:#ef4444" onclick="deleteItem('JD_programs','${p.id}',loadPrograms)">삭제</button>
+      <div class="pg-row-body" id="pg-body-${i}">
+        <div class="pg-detail-grid">
+          ${p.subtitle ? `<div class="pg-detail-item" style="grid-column:1/-1"><label>부제목</label><span>${p.subtitle}</span></div>` : ''}
+          ${p.meeting_time ? `<div class="pg-detail-item"><label>모임 시간</label><span>${p.meeting_time}</span></div>` : ''}
+          ${p.venue ? `<div class="pg-detail-item"><label>장소</label><span>${p.venue}</span></div>` : ''}
+          ${p.fee_member ? `<div class="pg-detail-item"><label>정규멤버 회비 (신규)</label><span>${p.fee_member}</span></div>` : ''}
+          ${p.fee_member_existing ? `<div class="pg-detail-item"><label>정규멤버 회비 (기존)</label><span>${p.fee_member_existing}</span></div>` : ''}
+          ${p.fee_guest ? `<div class="pg-detail-item"><label>게스트 회비 (신규)</label><span>${p.fee_guest}</span></div>` : ''}
+          ${p.fee_guest_existing ? `<div class="pg-detail-item"><label>게스트 회비 (기존)</label><span>${p.fee_guest_existing}</span></div>` : ''}
+          ${p.capacity ? `<div class="pg-detail-item"><label>정원</label><span>${p.capacity}</span></div>` : ''}
+        </div>
+        ${p.description ? `<p style="font-size:.82rem;color:var(--tl);margin:0 0 .85rem;line-height:1.6">${p.description}</p>` : ''}
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          ${p.page_url ? `<a href="${p.page_url}" target="_blank" class="btn btn-ghost btn-sm">🔗 페이지</a>` : ''}
+          ${p.apply_link ? `<a href="${p.apply_link}" target="_blank" class="btn btn-ghost btn-sm">✍ 신청</a>` : ''}
+          <button class="btn btn-ghost btn-sm" onclick='editProgram(${pJson})'>수정</button>
+          <button class="btn btn-ghost btn-sm" style="color:#ef4444" onclick="deleteItem('JD_programs','${p.id}',loadPrograms)">삭제</button>
+        </div>
       </div>
-    </div>`).join('') + '</div>';
+    </div>`;
+  }).join('');
+}
+
+function pgToggle(bodyId, head) {
+  const body = document.getElementById(bodyId);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  const arr = head.querySelector('[id^="pg-arr"]');
+  if (arr) arr.style.transform = isOpen ? '' : 'rotate(180deg)';
 }
 
 // ── PROPOSALS ──
