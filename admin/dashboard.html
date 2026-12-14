@@ -448,14 +448,13 @@ tr:hover td{background:rgba(37,99,235,.02)}
   <div id="panel-homepage" class="panel">
     <div class="page-header" style="margin-bottom:0;padding-bottom:.5rem">
       <div class="page-title">미디어</div>
-      <div class="page-sub">홈 사진, 갤러리, 사이트 설정을 한 곳에서 관리해요</div>
+      <div class="page-sub">홈 사진과 갤러리를 관리해요</div>
     </div>
 
     <!-- 서브 탭 -->
     <div style="display:flex;gap:0;border-bottom:2px solid var(--be);margin-bottom:1.5rem">
       <button class="media-stab active" onclick="switchMediaTab('photos',this)">🖼 홈 사진</button>
       <button class="media-stab" onclick="switchMediaTab('gallery',this)">📸 갤러리</button>
-      <button class="media-stab" onclick="switchMediaTab('settings',this)">⚙ 설정</button>
     </div>
 
     <!-- 서브 패널: 홈 사진 -->
@@ -532,57 +531,6 @@ tr:hover td{background:rgba(37,99,235,.02)}
       </div>
     </div>
 
-    <!-- 서브 패널: 설정 -->
-    <div id="msp-settings" style="display:none">
-      <div class="card">
-        <div class="card-title">모임 공개 설정</div>
-        <p style="font-size:.85rem;color:var(--tl);margin-bottom:1.25rem">홈페이지에서 각 모임 카드의 공개 여부를 설정해요.</p>
-        <div style="display:flex;flex-direction:column;gap:.85rem" id="commVisToggles">
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--bd)">
-            <div>
-              <div style="font-weight:600;font-size:.88rem;color:var(--dk)">🤖 YES AI CAN</div>
-              <div style="font-size:.75rem;color:var(--tl)">AI 활용 실전 모임</div>
-            </div>
-            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
-              <input type="checkbox" id="tog-yes-ai-can" style="width:16px;height:16px;accent-color:var(--ac)" onchange="saveCommVisibility()">
-              <span id="tog-yes-ai-can-lbl" style="font-size:.8rem;color:var(--tl)">비공개</span>
-            </label>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--bd)">
-            <div>
-              <div style="font-weight:600;font-size:.88rem;color:var(--dk)">🎯 FUNCILITATION</div>
-              <div style="font-size:.75rem;color:var(--tl)">퍼실리테이션 실전 모임</div>
-            </div>
-            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
-              <input type="checkbox" id="tog-funcilitation" style="width:16px;height:16px;accent-color:var(--ac)" onchange="saveCommVisibility()">
-              <span id="tog-funcilitation-lbl" style="font-size:.8rem;color:var(--tl)">비공개</span>
-            </label>
-          </div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title">모바일 히어로 높이</div>
-        <p style="font-size:.85rem;color:var(--tl);margin-bottom:1.25rem">모바일(900px 이하)에서 히어로 섹션의 높이를 조절해요.</p>
-        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
-          <input type="range" id="hero_mobile_h_range" min="30" max="100" value="60" style="flex:1;min-width:160px;accent-color:var(--ac)" oninput="document.getElementById('hero_mobile_h_label').textContent=this.value+'vh'">
-          <span id="hero_mobile_h_label" style="font-size:.95rem;font-weight:700;color:var(--ac);min-width:3rem">60vh</span>
-          <button class="btn btn-primary" style="padding:.5rem 1.25rem;font-size:.85rem" onclick="saveHeroMobileH()">저장</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title">이미지 업로드 <span style="font-size:.8rem;font-weight:400;color:var(--tl)">— URL 복사해서 사용</span></div>
-        <div class="img-upload-area" onclick="document.getElementById('imgInput').click()" id="dropZone">
-          <input type="file" id="imgInput" accept="image/*" multiple onchange="uploadImages(this.files)">
-          <div style="font-size:2rem;margin-bottom:.75rem">📁</div>
-          <div style="font-weight:600;color:var(--ts);margin-bottom:.25rem">클릭하거나 이미지를 드래그해서 업로드</div>
-          <div style="font-size:.82rem;color:var(--tl)">JPG, PNG, GIF, WEBP 지원</div>
-        </div>
-        <div id="upload_progress" style="display:none;margin-top:1rem">
-          <div style="font-size:.88rem;color:var(--ac);font-weight:600" id="upload_msg">업로드 중...</div>
-        </div>
-        <div id="img_grid" class="img-grid" style="margin-top:1.25rem"></div>
-      </div>
-    </div>
   </div>
 
   <!-- 책 관리 -->
@@ -678,13 +626,64 @@ tr:hover td{background:rgba(37,99,235,.02)}
   <!-- 네비 설정 -->
   <div id="panel-navcfg" class="panel">
     <div class="page-header">
-      <div class="page-title">네비게이션 설정</div>
-      <div class="page-sub">메뉴 이름을 변경하거나 숨길 수 있어요. 변경 즉시 모든 페이지에 반영돼요.</div>
+      <div class="page-title">설정</div>
+      <div class="page-sub">메뉴, 모임 공개, 히어로 높이 등 사이트 전반을 설정해요.</div>
     </div>
-    <div style="max-width:520px">
+    <div class="card" style="max-width:720px">
+      <div class="card-title">네비게이션 메뉴</div>
       <div id="navcfg-list" style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.25rem;max-height:65vh;overflow-y:auto;padding-right:.25rem"></div>
-      <button onclick="saveNavConfig()" style="padding:.6rem 1.75rem;background:var(--ac);color:#fff;border:none;font-size:.85rem;font-weight:700;cursor:pointer;font-family:'Pretendard',sans-serif">저장하기</button>
+      <button class="btn btn-primary" onclick="saveNavConfig()">저장하기</button>
       <span id="navcfg-msg" style="margin-left:1rem;font-size:.82rem;color:var(--tl)"></span>
+    </div>
+    <div id="msp-settings" style="max-width:720px">
+      <div class="card">
+        <div class="card-title">모임 공개 설정</div>
+        <p style="font-size:.85rem;color:var(--tl);margin-bottom:1.25rem">홈페이지에서 각 모임 카드의 공개 여부를 설정해요.</p>
+        <div style="display:flex;flex-direction:column;gap:.85rem" id="commVisToggles">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--bd)">
+            <div>
+              <div style="font-weight:600;font-size:.88rem;color:var(--dk)">🤖 YES AI CAN</div>
+              <div style="font-size:.75rem;color:var(--tl)">AI 활용 실전 모임</div>
+            </div>
+            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+              <input type="checkbox" id="tog-yes-ai-can" style="width:16px;height:16px;accent-color:var(--ac)" onchange="saveCommVisibility()">
+              <span id="tog-yes-ai-can-lbl" style="font-size:.8rem;color:var(--tl)">비공개</span>
+            </label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--bg);border-radius:var(--r-sm);border:1px solid var(--bd)">
+            <div>
+              <div style="font-weight:600;font-size:.88rem;color:var(--dk)">🎯 FUNCILITATION</div>
+              <div style="font-size:.75rem;color:var(--tl)">퍼실리테이션 실전 모임</div>
+            </div>
+            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+              <input type="checkbox" id="tog-funcilitation" style="width:16px;height:16px;accent-color:var(--ac)" onchange="saveCommVisibility()">
+              <span id="tog-funcilitation-lbl" style="font-size:.8rem;color:var(--tl)">비공개</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">모바일 히어로 높이</div>
+        <p style="font-size:.85rem;color:var(--tl);margin-bottom:1.25rem">모바일(900px 이하)에서 히어로 섹션의 높이를 조절해요.</p>
+        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+          <input type="range" id="hero_mobile_h_range" min="30" max="100" value="60" style="flex:1;min-width:160px;accent-color:var(--ac)" oninput="document.getElementById('hero_mobile_h_label').textContent=this.value+'vh'">
+          <span id="hero_mobile_h_label" style="font-size:.95rem;font-weight:700;color:var(--ac);min-width:3rem">60vh</span>
+          <button class="btn btn-primary" style="padding:.5rem 1.25rem;font-size:.85rem" onclick="saveHeroMobileH()">저장</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">이미지 업로드 <span style="font-size:.8rem;font-weight:400;color:var(--tl)">— URL 복사해서 사용</span></div>
+        <div class="img-upload-area" onclick="document.getElementById('imgInput').click()" id="dropZone">
+          <input type="file" id="imgInput" accept="image/*" multiple onchange="uploadImages(this.files)">
+          <div style="font-size:2rem;margin-bottom:.75rem">📁</div>
+          <div style="font-weight:600;color:var(--ts);margin-bottom:.25rem">클릭하거나 이미지를 드래그해서 업로드</div>
+          <div style="font-size:.82rem;color:var(--tl)">JPG, PNG, GIF, WEBP 지원</div>
+        </div>
+        <div id="upload_progress" style="display:none;margin-top:1rem">
+          <div style="font-size:.88rem;color:var(--ac);font-weight:600" id="upload_msg">업로드 중...</div>
+        </div>
+        <div id="img_grid" class="img-grid" style="margin-top:1.25rem"></div>
+      </div>
     </div>
   </div>
 
@@ -1180,8 +1179,8 @@ function showPanel(id, btn) {
   document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.remove('on'));
   document.getElementById('panel-' + id).classList.add('on');
   if (btn) btn.classList.add('on');
-  if (id === 'homepage') { loadHomepagePhotos(); loadHeroMobileH(); loadCommVisibility(); }
-  if (id === 'navcfg') { loadNavCfg(); }
+  if (id === 'homepage') { loadHomepagePhotos(); }
+  if (id === 'navcfg') { loadNavCfg(); loadHeroMobileH(); loadCommVisibility(); }
   if (id === 's9sessions') { loadS9Sessions(); }
   if (id === 'members') { initMembers(); initApplications(); }
 }
@@ -1959,13 +1958,12 @@ function pgFormData() {
 
 // 미디어 서브탭
 function switchMediaTab(tab, btn) {
-  ['photos','gallery','settings'].forEach(t => {
+  ['photos','gallery'].forEach(t => {
     document.getElementById('msp-'+t).style.display = t===tab ? '' : 'none';
   });
   document.querySelectorAll('#panel-homepage .media-stab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   if (tab === 'gallery') loadGallery();
-  if (tab === 'settings') { loadHeroMobileH(); loadCommVisibility(); }
 }
 
 // 회원·신청 서브탭
