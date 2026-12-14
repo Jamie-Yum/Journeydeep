@@ -322,7 +322,6 @@ tr:hover td{background:rgba(37,99,235,.02)}
   <nav class="admin-tabs" id="adminTabs">
     <button data-tab="s9sessions" class="on" onclick="showPanel('s9sessions',this)">시즌 운영</button>
     <button data-tab="homepage" onclick="showPanel('homepage',this)">미디어</button>
-    <button data-tab="programs" onclick="showPanel('programs',this)">프로그램</button>
     <button data-tab="columns" onclick="showPanel('columns',this)">칼럼</button>
     <button data-tab="books" onclick="showPanel('books',this)">책</button>
     <button data-tab="navcfg" onclick="showPanel('navcfg',this)">설정</button>
@@ -354,24 +353,6 @@ tr:hover td{background:rgba(37,99,235,.02)}
 <main class="main">
 
   <!-- 프로그램 -->
-  <div id="panel-programs" class="panel">
-    <div class="page-header">
-      <div class="page-title">프로그램 관리</div>
-      <div class="page-sub">새로운 프로그램 소개 페이지를 만들고 관리해요</div>
-    </div>
-    <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
-        <div class="card-title" style="margin:0">등록된 프로그램 <span id="pg_count" style="font-size:.8rem;font-weight:400;color:var(--tl)"></span></div>
-        <div style="display:flex;gap:.5rem">
-          <button class="btn btn-ghost btn-sm" onclick="loadPrograms()">새로고침</button>
-          <button class="btn btn-primary btn-sm" onclick="pgOpenModal()">+ 새 프로그램</button>
-        </div>
-      </div>
-      <div id="pg_list"><div style="color:var(--tl);font-size:.88rem">불러오는 중...</div></div>
-    </div>
-  </div>
-
-
   <!-- 칼럼 -->
   <div id="panel-columns" class="panel">
     <div class="page-header">
@@ -690,12 +671,13 @@ tr:hover td{background:rgba(37,99,235,.02)}
   <div id="panel-s9sessions" class="panel on">
     <div class="page-header" style="margin-bottom:0;padding-bottom:.5rem">
       <div class="page-title">시즌 9 운영</div>
-      <div class="page-sub">회차 일정·발제문, 회원 출석·정산, 신청 현황을 한 곳에서 관리해요</div>
+      <div class="page-sub">회차, 회원, 신청, 프로그램을 한 곳에서 관리해요</div>
     </div>
     <div style="display:flex;gap:0;border-bottom:2px solid var(--be);margin-bottom:1.5rem">
       <button class="media-stab active" onclick="switchMembersTab('sessions',this)">📅 회차</button>
       <button class="media-stab" onclick="switchMembersTab('members',this)">👤 회원</button>
       <button class="media-stab" onclick="switchMembersTab('applications',this)">📋 신청 현황</button>
+      <button class="media-stab" onclick="switchMembersTab('programs',this)">🗂 프로그램</button>
     </div>
     <div id="msp-sessions">
     <div class="card" style="padding:0;overflow:hidden">
@@ -900,6 +882,18 @@ tr:hover td{background:rgba(37,99,235,.02)}
         </div>
       </div>
     </div>
+    <div id="msp-programs" style="display:none">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+        <div class="card-title" style="margin:0">등록된 프로그램 <span id="pg_count" style="font-size:.8rem;font-weight:400;color:var(--tl)"></span></div>
+        <div style="display:flex;gap:.5rem">
+          <button class="btn btn-ghost btn-sm" onclick="loadPrograms()">새로고침</button>
+          <button class="btn btn-primary btn-sm" onclick="pgOpenModal()">+ 새 프로그램</button>
+        </div>
+      </div>
+      <div id="pg_list"><div style="color:var(--tl);font-size:.88rem">불러오는 중...</div></div>
+    </div>
+      </div>
     </div>
 
 </main>
@@ -1957,13 +1951,14 @@ function switchMediaTab(tab, btn) {
 
 // 회원·신청 서브탭
 function switchMembersTab(tab, btn) {
-  ['sessions','members','applications'].forEach(t => {
+  ['sessions','members','applications','programs'].forEach(t => {
     document.getElementById('msp-'+t).style.display = t===tab ? '' : 'none';
   });
   document.querySelectorAll('#panel-s9sessions .media-stab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   if (tab === 'sessions') loadS9Sessions();
   if (tab === 'applications') loadApplications();
+  if (tab === 'programs') loadPrograms();
 }
 
 // 프로그램 모달
