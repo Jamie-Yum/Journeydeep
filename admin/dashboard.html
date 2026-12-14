@@ -321,7 +321,7 @@ tr:hover td{background:rgba(37,99,235,.02)}
   <div class="admin-logo"><b>조니딥</b><small>ADMIN</small></div>
   <nav class="admin-tabs" id="adminTabs">
     <button data-tab="s9sessions" class="on" onclick="showPanel('s9sessions',this)">프로그램 운영</button>
-    <button data-tab="homepage" onclick="showPanel('homepage',this)">미디어</button>
+    <button data-tab="homepage" onclick="showPanel('homepage',this)">갤러리</button>
     <button data-tab="columns" onclick="showPanel('columns',this)">칼럼</button>
     <button data-tab="books" onclick="showPanel('books',this)">책</button>
     <button data-tab="navcfg" onclick="showPanel('navcfg',this)">설정</button>
@@ -423,36 +423,14 @@ tr:hover td{background:rgba(37,99,235,.02)}
   </div>
 
 
-  <!-- 이미지 -->
-  <!-- 홈화면 사진 -->
+  <!-- 갤러리 -->
   <div id="panel-homepage" class="panel">
-    <div class="page-header" style="margin-bottom:0;padding-bottom:.5rem">
-      <div class="page-title">미디어</div>
-      <div class="page-sub">홈 사진과 갤러리를 관리해요</div>
+    <div class="page-header">
+      <div class="page-title">갤러리</div>
+      <div class="page-sub">모임 사진을 프로그램·회차별로 관리해요</div>
     </div>
 
-    <!-- 서브 탭 -->
-    <div style="display:flex;gap:0;border-bottom:2px solid var(--be);margin-bottom:1.5rem">
-      <button class="media-stab active" onclick="switchMediaTab('photos',this)">🖼 홈 사진</button>
-      <button class="media-stab" onclick="switchMediaTab('gallery',this)">📸 갤러리</button>
-    </div>
-
-    <!-- 서브 패널: 홈 사진 -->
-    <div id="msp-photos">
-      <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
-          <div>
-            <div class="card-title" style="margin:0 0 .2rem">홈 사진 교체</div>
-            <p style="font-size:.82rem;color:var(--tl);margin:0">카드를 호버하면 파일 선택·앨범 버튼이 나타나요</p>
-          </div>
-          <button class="btn btn-ghost btn-sm" onclick="loadHomepagePhotos()">새로고침</button>
-        </div>
-        <div id="hp_grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.25rem"></div>
-      </div>
-    </div>
-
-    <!-- 서브 패널: 갤러리 -->
-    <div id="msp-gallery" style="display:none">
+    <div id="msp-gallery">
       <div class="card">
         <div class="card-title">사진 추가</div>
         <div style="display:flex;flex-direction:column;gap:.85rem">
@@ -616,6 +594,16 @@ tr:hover td{background:rgba(37,99,235,.02)}
       <span id="navcfg-msg" style="margin-left:1rem;font-size:.82rem;color:var(--tl)"></span>
     </div>
     <div id="msp-settings" style="max-width:720px">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+          <div>
+            <div class="card-title" style="margin:0 0 .2rem">홈 사진 교체</div>
+            <p style="font-size:.82rem;color:var(--tl);margin:0">카드를 호버하면 파일 선택·앨범 버튼이 나타나요</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="loadHomepagePhotos()">새로고침</button>
+        </div>
+        <div id="hp_grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.25rem"></div>
+      </div>
       <div class="card">
         <div class="card-title">모임 공개 설정</div>
         <p style="font-size:.85rem;color:var(--tl);margin-bottom:1.25rem">홈페이지에서 각 모임 카드의 공개 여부를 설정해요.</p>
@@ -1163,8 +1151,8 @@ function showPanel(id, btn) {
   document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.remove('on'));
   document.getElementById('panel-' + id).classList.add('on');
   if (btn) btn.classList.add('on');
-  if (id === 'homepage') { loadHomepagePhotos(); }
-  if (id === 'navcfg') { loadNavCfg(); loadHeroMobileH(); loadCommVisibility(); }
+  if (id === 'homepage') { loadGallery(); }
+  if (id === 'navcfg') { loadNavCfg(); loadHomepagePhotos(); loadHeroMobileH(); loadCommVisibility(); }
   if (id === 's9sessions') { loadS9Sessions(); }
 }
 
@@ -1937,16 +1925,6 @@ function pgFormData() {
     page_url: document.getElementById('pg_page_url').value,
     image_url: document.getElementById('pg_image').value,
   };
-}
-
-// 미디어 서브탭
-function switchMediaTab(tab, btn) {
-  ['photos','gallery'].forEach(t => {
-    document.getElementById('msp-'+t).style.display = t===tab ? '' : 'none';
-  });
-  document.querySelectorAll('#panel-homepage .media-stab').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  if (tab === 'gallery') loadGallery();
 }
 
 // 회원·신청 서브탭
