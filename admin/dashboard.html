@@ -1223,8 +1223,7 @@ function useOtherAccount() {
 }
 
 (() => {
-  const saved = localStorage.getItem('jd_admin_email');
-  if (!saved) return;
+  const saved = localStorage.getItem('jd_admin_email') || 'admin@journey-deep.kr';
   const e = document.getElementById('emailInput');
   e.value = saved; e.style.display = 'none';
   document.getElementById('otherAccountBtn').style.display = '';
