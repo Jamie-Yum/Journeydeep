@@ -358,11 +358,12 @@ tbody tr:hover td{background:var(--bg)}
   <div style="background:#fff;padding:2.5rem;width:360px;border-radius:var(--r);box-shadow:0 32px 80px rgba(0,0,0,.4)">
     <div style="font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:700;color:var(--ac);letter-spacing:.18em;text-transform:uppercase;margin-bottom:.6rem">JOURNEYDEEP</div>
     <div style="font-family:'DM Sans',sans-serif;font-size:1.4rem;font-weight:700;color:var(--dk);margin-bottom:.3rem;letter-spacing:-.03em">관리자</div>
-    <div style="font-size:.85rem;color:var(--tl);margin-bottom:2rem">관리자 계정으로 로그인해 주세요</div>
+    <div style="font-size:.85rem;color:var(--tl);margin-bottom:2rem">관리자 비밀번호를 입력해 주세요</div>
     <input type="email" id="emailInput" placeholder="이메일" autocomplete="username" style="width:100%;padding:.75rem 1rem;border:1.5px solid rgba(100,116,139,.2);border-radius:var(--r-sm);font-size:.95rem;outline:none;margin-bottom:.6rem;font-family:'Pretendard',sans-serif" onkeydown="if(event.key==='Enter')document.getElementById('pwInput').focus()">
     <input type="password" id="pwInput" autocomplete="current-password" placeholder="비밀번호" style="width:100%;padding:.75rem 1rem;border:1.5px solid rgba(100,116,139,.2);border-radius:var(--r-sm);font-size:.95rem;outline:none;margin-bottom:.75rem;font-family:'Pretendard',sans-serif" onkeydown="if(event.key==='Enter')checkPw()">
     <button onclick="checkPw()" style="width:100%;padding:.8rem;background:var(--ac);color:#fff;border:none;font-size:.88rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;border-radius:var(--r-pill);letter-spacing:.02em">입장하기</button>
     <div id="pwError" style="font-size:.82rem;color:#EF4444;margin-top:.5rem;display:none"></div>
+    <button id="otherAccountBtn" onclick="useOtherAccount()" style="display:none;margin-top:.9rem;background:none;border:none;color:var(--tl);font-size:.78rem;cursor:pointer;text-decoration:underline;font-family:'Pretendard',sans-serif">다른 계정으로 로그인</button>
   </div>
 </div>
 
@@ -1209,8 +1210,25 @@ async function checkPw() {
   if (!email || !password) { showLoginError('이메일과 비밀번호를 입력해 주세요.'); return; }
   const { data, error } = await sbAuth.auth.signInWithPassword({ email, password });
   if (error) { showLoginError('이메일 또는 비밀번호가 틀렸어요.'); return; }
-  if (!(await enterIfAdmin(data.session))) showLoginError('관리자 권한이 없는 계정이에요.');
+  if (!(await enterIfAdmin(data.session))) { showLoginError('관리자 권한이 없는 계정이에요.'); return; }
+  localStorage.setItem('jd_admin_email', email);
 }
+
+function useOtherAccount() {
+  localStorage.removeItem('jd_admin_email');
+  const e = document.getElementById('emailInput');
+  e.value = ''; e.style.display = '';
+  document.getElementById('otherAccountBtn').style.display = 'none';
+  e.focus();
+}
+
+(() => {
+  const saved = localStorage.getItem('jd_admin_email');
+  if (!saved) return;
+  const e = document.getElementById('emailInput');
+  e.value = saved; e.style.display = 'none';
+  document.getElementById('otherAccountBtn').style.display = '';
+})();
 
 sbAuth.auth.getSession().then(({ data }) => enterIfAdmin(data.session));
 
