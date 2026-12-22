@@ -598,7 +598,7 @@ let _me='';
 let _sessions=[], _curN=1;
 let _qType='question_book';
 let _goals={}, _memberNames=[], _locks={};
-let _pinMap={}, _pendingName='';
+let _hasPin={}, _pendingName='';
 
 // ── 탭 전환 ────────────────────────────────────────
 function switchMainTab(tab){
@@ -661,29 +661,18 @@ function islUpdateUI(){}
 
 // ── 초기화 ─────────────────────────────────────────
 async function init(){
-  const [progRes, booksRes, settRes, appRes] = await Promise.all([
+  const [progRes, booksRes, settRes, memRes] = await Promise.all([
     fetch(`${SU}/rest/v1/JD_programs?badge=eq.%EC%8B%9C%EC%A6%8C%209&select=sessions&limit=1`,{headers:H}),
     fetch(`${SU}/rest/v1/JD_books?category=eq.%EC%8B%9C%EC%A6%8C%209&is_recommended=eq.false&select=title,author,cover_url,session&order=sort_order.asc`,{headers:H}),
-    fetch(`${SU}/rest/v1/JD_site_settings?key=in.(members_v1,s9_goals,s9_session_locks,s9_member_pins)&select=key,value`,{headers:H}),
-    fetch(`${SU}/rest/v1/JD_applications?season=like.${encodeURIComponent('시즌 9')}*&select=fields`,{headers:H})
+    fetch(`${SU}/rest/v1/JD_site_settings?key=in.(s9_goals,s9_session_locks)&select=key,value`,{headers:H}),
+    fetch(`${SU}/rest/v1/rpc/jd_s9_members`,{method:'POST',headers:H,body:'{}'})
   ]);
-  const [progs, books, settRows, appRows] = await Promise.all([progRes.json(), booksRes.json(), settRes.json(), appRes.json()]);
+  const [progs, books, settRows, members] = await Promise.all([progRes.json(), booksRes.json(), settRes.json(), memRes.json()]);
 
-  // 전화번호 뒷 4자리 맵 구성 (신청서)
-  if(Array.isArray(appRows)){
-    appRows.forEach(row=>{
-      try{
-        const f=JSON.parse(typeof row.fields==='string'?row.fields:JSON.stringify(row.fields)||'{}');
-        const rawName=f['성함']||f['성함을 알려주세요.']||f['이름']||'';
-        const name=rawName.replace(/\s*[\(\（].*?[\)\）]/g,'').trim();
-        const phone=(f['전화번호']||'').replace(/\D/g,'');
-        if(name&&phone.length>=4) _pinMap[name]=phone.slice(-4);
-      }catch(e){}
-    });
+  if(Array.isArray(members)){
+    _memberNames=members.map(m=>m.name);
+    members.forEach(m=>{ if(m.has_pin) _hasPin[m.name]=true; });
   }
-  // 수동 PIN 오버라이드 (s9_member_pins)
-  const pinRow=settRows.find(r=>r.key==='s9_member_pins');
-  if(pinRow){try{Object.assign(_pinMap,JSON.parse(pinRow.value));}catch(e){}}
 
   const today=new Date().toISOString().slice(0,10);
   const rawSessions=progs[0]?.sessions||[];
@@ -694,13 +683,7 @@ async function init(){
     return {n:i+1, label:s.n, date:s.d, status, books:bks, book:bk.title||'', author:bk.author||'', cover_url:bk.cover_url||''};
   });
 
-  const memrow=settRows.find(r=>r.key==='members_v1');
   const goalrow=settRows.find(r=>r.key==='s9_goals');
-  if(memrow){
-    const mv=JSON.parse(memrow.value);
-    const s9=(mv.seasons||[]).find(s=>s.name&&s.name.includes('9'));
-    if(s9&&s9.members) _memberNames=s9.members.map(m=>m.name);
-  }
   _goals=goalrow?JSON.parse(goalrow.value):{};
   const lockrow=settRows.find(r=>r.key==='s9_session_locks');
   const rawLocks=lockrow?JSON.parse(lockrow.value):{};
@@ -749,7 +732,7 @@ function renderNameGrid(names){
 }
 
 function trySelectName(name){
-  if(_pinMap[name]){
+  if(_hasPin[name]){
     _pendingName=name;
     document.getElementById('pinName').textContent=name;
     document.getElementById('pinInput').value='';
@@ -763,9 +746,11 @@ function trySelectName(name){
   }
 }
 
-function confirmPin(){
+async function confirmPin(){
   const entered=document.getElementById('pinInput').value;
-  if(entered===_pinMap[_pendingName]){
+  const r=await fetch(`${SU}/rest/v1/rpc/jd_s9_check_pin`,{method:'POST',headers:H,body:JSON.stringify({p_name:_pendingName,p_pin:entered})});
+  const ok=r.ok && (await r.json())===true;
+  if(ok){
     document.getElementById('pinPrompt').classList.remove('show');
     document.getElementById('namePicker').style.opacity='';
     document.getElementById('namePicker').style.pointerEvents='';

@@ -2,6 +2,7 @@
 <title>조니딥 관리자</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 <script src="https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
@@ -357,10 +358,11 @@ tbody tr:hover td{background:var(--bg)}
   <div style="background:#fff;padding:2.5rem;width:360px;border-radius:var(--r);box-shadow:0 32px 80px rgba(0,0,0,.4)">
     <div style="font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:700;color:var(--ac);letter-spacing:.18em;text-transform:uppercase;margin-bottom:.6rem">JOURNEYDEEP</div>
     <div style="font-family:'DM Sans',sans-serif;font-size:1.4rem;font-weight:700;color:var(--dk);margin-bottom:.3rem;letter-spacing:-.03em">관리자</div>
-    <div style="font-size:.85rem;color:var(--tl);margin-bottom:2rem">비밀번호를 입력해 주세요</div>
-    <input type="password" id="pwInput" placeholder="비밀번호" style="width:100%;padding:.75rem 1rem;border:1.5px solid rgba(100,116,139,.2);border-radius:var(--r-sm);font-size:.95rem;outline:none;margin-bottom:.75rem;font-family:'Pretendard',sans-serif" onkeydown="if(event.key==='Enter')checkPw()">
+    <div style="font-size:.85rem;color:var(--tl);margin-bottom:2rem">관리자 계정으로 로그인해 주세요</div>
+    <input type="email" id="emailInput" placeholder="이메일" autocomplete="username" style="width:100%;padding:.75rem 1rem;border:1.5px solid rgba(100,116,139,.2);border-radius:var(--r-sm);font-size:.95rem;outline:none;margin-bottom:.6rem;font-family:'Pretendard',sans-serif" onkeydown="if(event.key==='Enter')document.getElementById('pwInput').focus()">
+    <input type="password" id="pwInput" autocomplete="current-password" placeholder="비밀번호" style="width:100%;padding:.75rem 1rem;border:1.5px solid rgba(100,116,139,.2);border-radius:var(--r-sm);font-size:.95rem;outline:none;margin-bottom:.75rem;font-family:'Pretendard',sans-serif" onkeydown="if(event.key==='Enter')checkPw()">
     <button onclick="checkPw()" style="width:100%;padding:.8rem;background:var(--ac);color:#fff;border:none;font-size:.88rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;border-radius:var(--r-pill);letter-spacing:.02em">입장하기</button>
-    <div id="pwError" style="font-size:.82rem;color:#EF4444;margin-top:.5rem;display:none">비밀번호가 틀렸어요.</div>
+    <div id="pwError" style="font-size:.82rem;color:#EF4444;margin-top:.5rem;display:none"></div>
   </div>
 </div>
 
@@ -1169,28 +1171,48 @@ tbody tr:hover td{background:var(--bg)}
 const SUPA_URL = 'https://dvlrzbckneucpvlacdll.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2bHJ6YmNrbmV1Y3B2bGFjZGxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5ODE0OTUsImV4cCI6MjA5MDU1NzQ5NX0.ofzGfyjndiT-FAIcG9TCFtUSXsagTBYOnhsP91vx0sE';
 const SUPA_HEADERS = { 'Content-Type': 'application/json', 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY };
-const ADMIN_PW_HASH = '193db4ef31980cafaa2d7818263de8bcd63b43751432b5b0a6ba9e69409632dc';
+const sbAuth = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { storageKey: 'jd-admin-auth' } });
+let _jdToken = null;
 
-// Auth
-async function checkPw() {
-  const val = document.getElementById('pwInput').value;
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(val));
-  const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
-  if (hash === ADMIN_PW_HASH) {
-    sessionStorage.setItem('jd_admin', '1');
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('appWrap').style.display = 'flex';
-    initAll();
-  } else {
-    document.getElementById('pwError').style.display = 'block';
+// 관리자 로그인 토큰을 Supabase 요청에 자동으로 실음
+const _origFetch = window.fetch.bind(window);
+window.fetch = (input, init = {}) => {
+  const url = typeof input === 'string' ? input : input.url;
+  if (_jdToken && url.startsWith(SUPA_URL) && !url.includes('/auth/v1/')) {
+    const h = new Headers(init.headers || (typeof input === 'string' ? undefined : input.headers));
+    h.set('Authorization', 'Bearer ' + _jdToken);
+    init = { ...init, headers: h };
   }
+  return _origFetch(input, init);
+};
+sbAuth.auth.onAuthStateChange((_e, session) => { _jdToken = session?.access_token || null; });
+
+function showLoginError(msg) {
+  const el = document.getElementById('pwError');
+  el.textContent = msg; el.style.display = 'block';
 }
 
-if (sessionStorage.getItem('jd_admin') === '1') {
+async function enterIfAdmin(session) {
+  if (!session) return false;
+  _jdToken = session.access_token;
+  const { data: ok } = await sbAuth.rpc('jd_is_admin');
+  if (!ok) { await sbAuth.auth.signOut(); _jdToken = null; return false; }
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appWrap').style.display = 'flex';
-  setTimeout(initAll, 100);
+  initAll();
+  return true;
 }
+
+async function checkPw() {
+  const email = document.getElementById('emailInput').value.trim();
+  const password = document.getElementById('pwInput').value;
+  if (!email || !password) { showLoginError('이메일과 비밀번호를 입력해 주세요.'); return; }
+  const { data, error } = await sbAuth.auth.signInWithPassword({ email, password });
+  if (error) { showLoginError('이메일 또는 비밀번호가 틀렸어요.'); return; }
+  if (!(await enterIfAdmin(data.session))) showLoginError('관리자 권한이 없는 계정이에요.');
+}
+
+sbAuth.auth.getSession().then(({ data }) => enterIfAdmin(data.session));
 
 function initAll() {
   loadS9Sessions(); loadPrograms(); loadProposals(); loadColumns(); initApplications(); initMembers(); loadBooks();
@@ -1209,8 +1231,8 @@ function showPanel(id, btn) {
   if (id === 's9sessions') { loadPrograms(); loadCommVisibility(); }
 }
 
-function doLogout() {
-  sessionStorage.removeItem('jd_admin');
+async function doLogout() {
+  await sbAuth.auth.signOut();
   location.reload();
 }
 
