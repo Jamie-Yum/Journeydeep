@@ -517,7 +517,7 @@ document.addEventListener('click',function(e){
     overlay.style.display='flex';
     let elapsed=0;
     const ring=document.getElementById('lpRing');
-    const DURATION=2000, CIRCUMFERENCE=213.6;
+    const DURATION=1500, CIRCUMFERENCE=213.6;
     intervalId=setInterval(()=>{
       elapsed+=50;
       const pct=Math.min(elapsed/DURATION,1);
@@ -525,7 +525,7 @@ document.addEventListener('click',function(e){
       if(pct>=1){
         clearInterval(intervalId);
         overlay.style.display='none';
-        window.location.href='admin/index.html';
+        window.location.href='admin/dashboard.html';
       }
     },50);
   }
