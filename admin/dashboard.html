@@ -597,19 +597,6 @@ tbody tr:hover td{background:var(--bg)}
           <button class="btn btn-primary" style="padding:.5rem 1.25rem;font-size:.85rem" onclick="saveHeroMobileH()">저장</button>
         </div>
       </div>
-      <div class="card">
-        <div class="card-title">이미지 업로드 <span style="font-size:.8rem;font-weight:400;color:var(--tl)">— URL 복사해서 사용</span></div>
-        <div class="img-upload-area" onclick="document.getElementById('imgInput').click()" id="dropZone">
-          <input type="file" id="imgInput" accept="image/*" multiple onchange="uploadImages(this.files)">
-          <div style="font-size:2rem;margin-bottom:.75rem">📁</div>
-          <div style="font-weight:600;color:var(--ts);margin-bottom:.25rem">클릭하거나 이미지를 드래그해서 업로드</div>
-          <div style="font-size:.82rem;color:var(--tl)">JPG, PNG, GIF, WEBP 지원</div>
-        </div>
-        <div id="upload_progress" style="display:none;margin-top:1rem">
-          <div style="font-size:.88rem;color:var(--ac);font-weight:600" id="upload_msg">업로드 중...</div>
-        </div>
-        <div id="img_grid" class="img-grid" style="margin-top:1.25rem"></div>
-      </div>
     </div>
   </div>
 
@@ -2639,65 +2626,6 @@ async function uploadBlob(blob, fname) {
   return res;
 }
 
-async function uploadImages(files) {
-  const arr = Array.from(files);
-  if (!arr.length) return;
-  let i = 0;
-  const processNext = () => {
-    if (i >= arr.length) { loadImages(); return; }
-    const file = arr[i++];
-    openCropModal(file, async blob => {
-      const fname = Date.now() + '_' + Math.random().toString(36).slice(2) + '.jpg';
-      toast(`업로드 중... (${i}/${arr.length})`);
-      const res = await uploadBlob(blob, fname);
-      if (!res.ok) toast(`업로드 실패: ${res._err || ''}`, true);
-      else toast(`(${i}/${arr.length}) 완료!`);
-      processNext();
-    });
-  };
-  processNext();
-}
-
-async function loadImages() {
-  const res = await fetch(`${SUPA_URL}/storage/v1/object/list/jd-images`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY },
-    body: JSON.stringify({ prefix: '', limit: 200, offset: 0, sortBy: { column: 'name', order: 'asc' } })
-  });
-  const data = await res.json();
-  const grid = document.getElementById('img_grid');
-  if (!data || !data.length) { grid.innerHTML = '<div style="color:var(--tl);font-size:.88rem">업로드된 이미지가 없어요.</div>'; return; }
-  grid.innerHTML = data.filter(f => f.name).map(f => {
-    const url = `${SUPA_URL}/storage/v1/object/public/jd-images/${f.name}`;
-    return `<div class="img-card">
-      <img src="${url}" loading="lazy">
-      <div class="img-card-overlay">
-        <button class="img-url-btn" onclick="copyUrl('${url}')">URL 복사</button>
-        <button class="img-url-btn" style="background:#fee2e2;color:#ef4444" onclick="deleteImg('${f.name}')">삭제</button>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function copyUrl(url) {
-  navigator.clipboard.writeText(url).then(() => toast('URL 복사됐어요!'));
-}
-
-async function deleteImg(name) {
-  if (!confirm('이미지를 삭제할까요?')) return;
-  const res = await fetch(`${SUPA_URL}/storage/v1/object/jd-images/${name}`, {
-    method: 'DELETE',
-    headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
-  });
-  if (res.ok) { toast('삭제됐어요!'); loadImages(); }
-  else toast('삭제 실패', true);
-}
-
-// Drag & drop
-const dropZone = document.getElementById('dropZone');
-dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.style.borderColor = 'var(--ac)'; });
-dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = ''; });
-dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.style.borderColor = ''; uploadImages(e.dataTransfer.files); });
 
 // Generic delete
 async function deleteItem(table, id, reload) {
