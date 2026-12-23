@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>일정 조사 — 조니딥</title>
+<link rel="icon" href="/favicon.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700;800&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F5F1;--wh:#fff;--be:#E4E4DA;--ac:#2D6BE4;--no:#E5484D;--dk:#1A1A2E;--ts:#3A3A5C;--tl:#7A7A9D}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--dk);line-height:1.6}
+.top{background:var(--dk);color:#fff;padding:1rem 1.25rem}
+.top a{color:#fff;text-decoration:none;font-family:'DM Sans',sans-serif;font-weight:800;font-size:.95rem}
+.wrap{max-width:560px;margin:0 auto;padding:1.5rem 1rem 4rem}
+.card{background:var(--wh);border:1px solid var(--be);border-radius:14px;padding:1.5rem;margin-bottom:1rem}
+h1{font-size:1.35rem;font-weight:700;margin-bottom:.35rem}
+.desc{font-size:.92rem;color:var(--ts);white-space:pre-wrap}
+.meta{font-size:.8rem;color:var(--tl);margin-top:.5rem}
+label.lb{display:block;font-size:.85rem;font-weight:600;margin-bottom:.4rem}
+input[type=text]{width:100%;padding:.7rem .85rem;border:1px solid var(--be);border-radius:10px;font:inherit;font-size:.95rem;background:#FAFAF7}
+input[type=text]:focus{outline:none;border-color:var(--ac);background:#fff}
+.modes{display:flex;gap:.5rem;margin-bottom:.75rem}
+.mode{flex:1;padding:.6rem;border-radius:10px;border:2px solid var(--be);background:#fff;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer;color:var(--ts)}
+.mode.on.want{border-color:var(--ac);background:#EEF3FD;color:var(--ac)}
+.mode.on.cannot{border-color:var(--no);background:#FDEEEE;color:var(--no)}
+.hint{font-size:.8rem;color:var(--tl);margin-bottom:1rem}
+.month{margin-bottom:1.25rem}
+.mtitle{font-weight:700;font-size:.95rem;margin-bottom:.5rem}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:.72rem;color:var(--tl);padding-bottom:2px}
+.dow.sun{color:var(--no)}
+.day{aspect-ratio:1;border-radius:8px;border:1px solid var(--be);background:#fff;font:inherit;font-size:.88rem;cursor:pointer;color:var(--dk);user-select:none}
+.day.sun{color:var(--no)}
+.day.off{background:transparent;border-color:transparent;color:#C9C9D6;cursor:default}
+.day.empty{visibility:hidden}
+.day.want{background:var(--ac);border-color:var(--ac);color:#fff}
+.day.cannot{background:var(--no);border-color:var(--no);color:#fff}
+.sum{display:flex;gap:1rem;font-size:.85rem;color:var(--ts);margin:.25rem 0 1rem}
+.sum b.w{color:var(--ac)} .sum b.c{color:var(--no)}
+.btn{width:100%;padding:.85rem;border:none;border-radius:999px;background:var(--ac);color:#fff;font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{text-align:center;padding:2.5rem 1rem;color:var(--ts)}
+.msg .big{font-size:2.2rem;margin-bottom:.5rem}
+.anon{display:inline-block;font-size:.75rem;font-weight:600;color:var(--ac);background:#EEF3FD;border-radius:999px;padding:.15rem .6rem;margin-bottom:.6rem}
+.err{color:var(--no);font-size:.82rem;margin-top:.4rem;display:none}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">조니딥</a></div>
+<div class="wrap" id="app"><div class="msg">불러오는 중…</div></div>
+<script>
+const SU='https://dvlrzbckneucpvlacdll.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2bHJ6YmNrbmV1Y3B2bGFjZGxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5ODE0OTUsImV4cCI6MjA5MDU1NzQ5NX0.ofzGfyjndiT-FAIcG9TCFtUSXsagTBYOnhsP91vx0sE';
+const H={apikey:KEY,Authorization:'Bearer '+KEY};
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>{const d=parse(s);return `${d.getMonth()+1}/${d.getDate()}`};
+let poll, mode='want'; const pick={};
+
+function msg(icon,text){app.innerHTML=`<div class="card msg"><div class="big">${icon}</div>${text}</div>`}
+
+async function init(){
+  const id=new URLSearchParams(location.search).get('id');
+  if(!id) return msg('🔗','조사 링크가 올바르지 않아요.');
+  const r=await fetch(`${SU}/rest/v1/JD_polls?id=eq.${encodeURIComponent(id)}&select=*`,{headers:H});
+  poll=(await r.json())[0];
+  if(!poll) return msg('🔍','조사를 찾을 수 없어요.');
+  if(!poll.open) return msg('🔒',`<b>${esc(poll.title)}</b><br>응답이 마감된 조사예요.`);
+  if(localStorage.getItem('jd_poll_done_'+poll.id)) return msg('✅',`<b>${esc(poll.title)}</b><br>이미 응답하셨어요. 감사합니다!`);
+  render();
+}
+
+function render(){
+  const named=poll.mode==='named';
+  app.innerHTML=`
+  <div class="card">
+    ${named?'':'<span class="anon">익명 조사 · 이름을 받지 않아요</span>'}
+    <h1>${esc(poll.title)}</h1>
+    ${poll.description?`<div class="desc">${esc(poll.description)}</div>`:''}
+    <div class="meta">조사 기간 ${fmt(poll.start_date)} ~ ${fmt(poll.end_date)}</div>
+  </div>
+  ${named?`<div class="card"><label class="lb" for="nm">이름</label><input type="text" id="nm" placeholder="이름을 입력해 주세요" maxlength="30"><div class="err" id="nmErr">이름을 입력해 주세요.</div></div>`:''}
+  <div class="card">
+    <div class="modes">
+      <button class="mode want on" data-m="want">🙆 원하는 날짜</button>
+      <button class="mode cannot" data-m="cannot">🙅 절대 안 되는 날짜</button>
+    </div>
+    <div class="hint">위에서 고른 뒤 날짜를 누르세요. 한 번 더 누르면 선택이 풀려요.</div>
+    <div id="cal"></div>
+    <div class="sum"><span>원해요 <b class="w" id="cw">0</b>일</span><span>안 돼요 <b class="c" id="cc">0</b>일</span></div>
+    <button class="btn" id="sendBtn">제출하기</button>
+    <div class="err" id="sendErr"></div>
+  </div>`;
+  app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;app.querySelectorAll('.mode').forEach(x=>x.classList.toggle('on',x===b))});
+  document.getElementById('sendBtn').onclick=send;
+  drawCal();
+}
+
+function drawCal(){
+  const s=parse(poll.start_date), e=parse(poll.end_date);
+  let html='', m=new Date(s.getFullYear(),s.getMonth(),1);
+  while(m<=e){
+    const y=m.getFullYear(), mo=m.getMonth(), first=new Date(y,mo,1).getDay(), last=new Date(y,mo+1,0).getDate();
+    html+=`<div class="month"><div class="mtitle">${y}년 ${mo+1}월</div><div class="grid">`+
+      ['일','월','화','수','목','금','토'].map((d,i)=>`<div class="dow${i?'':' sun'}">${d}</div>`).join('')+
+      '<button class="day empty"></button>'.repeat(first);
+    for(let d=1;d<=last;d++){
+      const dt=new Date(y,mo,d), k=iso(dt), inR=dt>=s&&dt<=e;
+      html+=`<button class="day${dt.getDay()?'':' sun'}${inR?'':' off'}${pick[k]?' '+pick[k]:''}" ${inR?`data-d="${k}"`:'disabled'}>${d}</button>`;
+    }
+    html+='</div></div>'; m=new Date(y,mo+1,1);
+  }
+  const cal=document.getElementById('cal'); cal.innerHTML=html;
+  cal.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.d; pick[k]=pick[k]===mode?undefined:mode; if(!pick[k])delete pick[k];
+    b.classList.remove('want','cannot'); if(pick[k])b.classList.add(pick[k]); count();
+  });
+  count();
+}
+function count(){
+  const v=Object.values(pick);
+  document.getElementById('cw').textContent=v.filter(x=>x==='want').length;
+  document.getElementById('cc').textContent=v.filter(x=>x==='cannot').length;
+}
+
+async function send(){
+  const named=poll.mode==='named', err=document.getElementById('sendErr');
+  let name=null;
+  if(named){
+    name=document.getElementById('nm').value.trim();
+    document.getElementById('nmErr').style.display=name?'none':'block';
+    if(!name){document.getElementById('nm').focus();return}
+  }
+  const want=Object.keys(pick).filter(k=>pick[k]==='want').sort(), cannot=Object.keys(pick).filter(k=>pick[k]==='cannot').sort();
+  if(!want.length&&!cannot.length){err.textContent='날짜를 하나 이상 골라 주세요.';err.style.display='block';return}
+  const btn=document.getElementById('sendBtn'); btn.disabled=true; btn.textContent='제출 중…'; err.style.display='none';
+  const r=await fetch(`${SU}/rest/v1/JD_poll_responses`,{method:'POST',headers:{...H,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({poll_id:poll.id,name,want,cannot})});
+  if(!r.ok){btn.disabled=false;btn.textContent='제출하기';err.textContent='제출하지 못했어요. 조사가 마감됐을 수 있어요.';err.style.display='block';return}
+  localStorage.setItem('jd_poll_done_'+poll.id,'1');
+  msg('🎉',`<b>${esc(poll.title)}</b><br>응답이 제출됐어요. 감사합니다!`);
+}
+init();
+</script>
+</body>
+</html>

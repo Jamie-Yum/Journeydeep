@@ -345,6 +345,31 @@ tbody tr:hover td{background:var(--bg)}
 .pg-row-body .card{box-shadow:none;border:1px solid var(--be);margin-bottom:1rem}
 .pg-row-body .card:hover{box-shadow:none}
 .pg-sess-title{font-size:.8rem;font-weight:700;color:var(--dk);margin:1.25rem 0 .6rem;padding-top:1rem;border-top:1px solid var(--be)}
+#poll_modal .sec-label{display:block;margin-bottom:.35rem}
+.poll-opt{display:flex;gap:.6rem;align-items:flex-start;padding:.7rem .85rem;border:1px solid var(--be);border-radius:10px;font-size:.86rem;cursor:pointer;color:var(--ts);line-height:1.5}
+.poll-opt input{width:auto;flex-shrink:0;margin-top:.3rem;accent-color:var(--ac)}
+.poll-row{background:#fff;border:1px solid var(--be);border-radius:12px;margin-bottom:.6rem;overflow:hidden}
+.poll-head{display:flex;align-items:center;gap:.75rem;padding:.9rem 1.1rem;cursor:pointer;flex-wrap:wrap}
+.poll-head:hover{background:#FAFAF7}
+.poll-title{font-weight:700;font-size:.95rem;flex:1;min-width:160px}
+.poll-sub{font-size:.8rem;color:var(--tl)}
+.poll-body{display:none;border-top:1px solid var(--be);padding:1.1rem}
+.poll-row.open .poll-body{display:block}
+.poll-acts{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.pc-months{display:flex;flex-wrap:wrap;gap:1.25rem}
+.pc-month{flex:1;min-width:280px;max-width:420px}
+.pc-mt{font-weight:700;font-size:.88rem;margin-bottom:.4rem}
+.pc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.pc-dow{text-align:center;font-size:.7rem;color:var(--tl)}
+.pc-day{min-height:58px;border:1px solid var(--be);border-radius:7px;padding:3px 4px;font-size:.72rem;background:#fff;position:relative}
+.pc-day.off{background:transparent;border-color:transparent;color:#C9C9D6}
+.pc-day.empty{visibility:hidden}
+.pc-day .n{font-weight:600;color:var(--ts)}
+.pc-day .w{display:block;color:#2D6BE4;font-weight:700}
+.pc-day .c{display:block;color:#E5484D;font-weight:700}
+.pc-day.best{border:2px solid #2D6BE4;background:#EEF3FD}
+.pc-day.blocked{background:#FDF3F3}
+.pc-legend{font-size:.78rem;color:var(--tl);margin:.5rem 0 1rem}
 .ov-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
 .ov-modal.open{display:flex}
 .ov-modal-box{background:#fff;border-radius:12px;width:100%;max-width:720px;padding:1.75rem;margin:auto}
@@ -376,6 +401,7 @@ tbody tr:hover td{background:var(--bg)}
     <button data-tab="homepage" onclick="showPanel('homepage',this)">갤러리</button>
     <button data-tab="columns" onclick="showPanel('columns',this)">칼럼</button>
     <button data-tab="books" onclick="showPanel('books',this)">책</button>
+    <button data-tab="polls" onclick="showPanel('polls',this)">일정 조사</button>
     <button data-tab="navcfg" onclick="showPanel('navcfg',this)">설정</button>
   </nav>
   <div class="bar-r">
@@ -561,6 +587,40 @@ tbody tr:hover td{background:var(--bg)}
           </div>
         </div>
         <div id="bk_list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 일정 조사 -->
+  <div id="panel-polls" class="panel">
+    <div class="page-header" style="display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+      <div>
+        <div class="page-title">일정 조사</div>
+        <div class="page-sub">원하는 날짜·안 되는 날짜를 달력으로 받아 모임 날짜를 정해요.</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="pollOpenModal()">+ 새 조사</button>
+    </div>
+    <div id="poll_list"></div>
+  </div>
+  <div class="ov-modal" id="poll_modal" onclick="if(event.target===this)pollCloseModal()">
+    <div class="ov-modal-box" style="max-width:520px">
+      <div style="font-size:1.1rem;font-weight:700;margin-bottom:1.25rem">새 일정 조사</div>
+      <label class="sec-label">제목</label>
+      <input id="poll_title" class="form-input" placeholder="예) 시즌 9 뒤풀이 날짜" style="margin-bottom:1rem">
+      <label class="sec-label">안내 문구 (선택)</label>
+      <textarea id="poll_desc" class="form-input" rows="2" placeholder="응답자에게 보여줄 설명" style="min-height:64px;margin-bottom:1rem;resize:vertical"></textarea>
+      <label class="sec-label">조사 기간</label>
+      <div style="display:flex;gap:.5rem;align-items:center;margin-bottom:1rem">
+        <input id="poll_start" type="date" class="form-input"> <span style="color:var(--tl)">~</span> <input id="poll_end" type="date" class="form-input">
+      </div>
+      <label class="sec-label">응답 방식</label>
+      <div style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.5rem">
+        <label class="poll-opt"><input type="radio" name="poll_mode" value="named" checked> <span><b>이름 받기</b> — 응답자끼리는 못 보고, 관리자만 누가 언제 되는지 봐요.</span></label>
+        <label class="poll-opt"><input type="radio" name="poll_mode" value="anonymous"> <span><b>완전 익명</b> — 이름을 받지 않아요. 날짜별 인원수만 보여요.</span></label>
+      </div>
+      <div style="display:flex;gap:.5rem;justify-content:flex-end">
+        <button class="btn btn-ghost" onclick="pollCloseModal()">취소</button>
+        <button class="btn btn-primary" onclick="pollCreate()">만들기</button>
       </div>
     </div>
   </div>
@@ -1233,6 +1293,7 @@ function showPanel(id, btn) {
   if (id === 'homepage') { loadGallery(); }
   if (id === 'navcfg') { loadNavCfg(); loadHomepagePhotos(); loadHeroMobileH(); }
   if (id === 's9sessions') { loadPrograms(); loadCommVisibility(); }
+  if (id === 'polls') { loadPolls(); }
 }
 
 async function doLogout() {
@@ -1964,6 +2025,129 @@ async function sbPatch(table, id, data) {
     body: JSON.stringify(data)
   });
   return res.ok;
+}
+
+// ── 일정 조사 ─────────────────────────────────────────
+const _pIso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const _pParse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const _pFmt = s => { const d = _pParse(s); return `${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`; };
+let _polls = [], _pollResp = {};
+
+function pollOpenModal() {
+  const t = new Date(), e = new Date(); e.setDate(e.getDate() + 30);
+  document.getElementById('poll_title').value = '';
+  document.getElementById('poll_desc').value = '';
+  document.getElementById('poll_start').value = _pIso(t);
+  document.getElementById('poll_end').value = _pIso(e);
+  document.querySelector('input[name=poll_mode][value=named]').checked = true;
+  document.getElementById('poll_modal').classList.add('open');
+}
+function pollCloseModal() { document.getElementById('poll_modal').classList.remove('open'); }
+
+async function pollCreate() {
+  const title = document.getElementById('poll_title').value.trim();
+  const start_date = document.getElementById('poll_start').value, end_date = document.getElementById('poll_end').value;
+  if (!title) return toast('제목을 입력해 주세요.', true);
+  if (!start_date || !end_date || start_date > end_date) return toast('조사 기간을 확인해 주세요.', true);
+  if ((_pParse(end_date) - _pParse(start_date)) / 864e5 > 186) return toast('조사 기간은 6개월 이내로 정해 주세요.', true);
+  const ok = await sbPost('JD_polls', {
+    title, description: document.getElementById('poll_desc').value.trim() || null, start_date, end_date,
+    mode: document.querySelector('input[name=poll_mode]:checked').value
+  });
+  if (!ok) return toast('만들지 못했어요.', true);
+  pollCloseModal(); toast('조사를 만들었어요!'); loadPolls();
+}
+
+async function loadPolls() {
+  const box = document.getElementById('poll_list');
+  box.innerHTML = '<div style="color:var(--tl);font-size:.88rem">불러오는 중...</div>';
+  const [polls, resp] = await Promise.all([sbGet('JD_polls'), sbGet('JD_poll_responses')]);
+  _polls = Array.isArray(polls) ? polls : [];
+  _pollResp = {};
+  (Array.isArray(resp) ? resp : []).forEach(r => (_pollResp[r.poll_id] ||= []).push(r));
+  if (!_polls.length) { box.innerHTML = '<div class="card" style="text-align:center;color:var(--tl);font-size:.9rem">아직 조사가 없어요. <b>+ 새 조사</b>로 만들어 보세요.</div>'; return; }
+  box.innerHTML = _polls.map(p => {
+    const n = (_pollResp[p.id] || []).length;
+    return `<div class="poll-row" id="poll_${p.id}">
+      <div class="poll-head" onclick="pollToggle('${p.id}')">
+        <div class="poll-title">${esc(p.title)}</div>
+        <span class="chip ${p.mode === 'named' ? 'chip-blue' : 'chip-gray'}">${p.mode === 'named' ? '이름 받기' : '완전 익명'}</span>
+        <span class="chip ${p.open ? 'chip-green' : 'chip-gray'}">${p.open ? '응답 중' : '마감'}</span>
+        <span class="poll-sub">${_pFmt(p.start_date)} ~ ${_pFmt(p.end_date)} · 응답 ${n}명</span>
+      </div>
+      <div class="poll-body"></div>
+    </div>`;
+  }).join('');
+}
+
+function pollToggle(id) {
+  const row = document.getElementById('poll_' + id);
+  row.classList.toggle('open');
+  if (row.classList.contains('open')) pollRenderBody(id);
+}
+
+function pollLink(id) { return `${location.origin}${location.pathname.replace(/admin\/[^/]*$/, '')}meet.html?id=${id}`; }
+
+function pollRenderBody(id) {
+  const p = _polls.find(x => x.id === id), rs = _pollResp[id] || [], named = p.mode === 'named';
+  const want = {}, cannot = {};
+  rs.forEach(r => {
+    (r.want || []).forEach(d => (want[d] ||= []).push(r.name || ''));
+    (r.cannot || []).forEach(d => (cannot[d] ||= []).push(r.name || ''));
+  });
+  const s = _pParse(p.start_date), e = _pParse(p.end_date);
+  const days = []; for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) days.push(_pIso(d));
+  const top = Math.max(0, ...days.filter(d => !cannot[d]).map(d => (want[d] || []).length));
+  const best = top ? days.filter(d => !cannot[d] && (want[d] || []).length === top) : [];
+
+  let cal = '', m = new Date(s.getFullYear(), s.getMonth(), 1);
+  while (m <= e) {
+    const y = m.getFullYear(), mo = m.getMonth(), first = new Date(y, mo, 1).getDay(), last = new Date(y, mo + 1, 0).getDate();
+    cal += `<div class="pc-month"><div class="pc-mt">${y}년 ${mo + 1}월</div><div class="pc-grid">` +
+      '일월화수목금토'.split('').map(x => `<div class="pc-dow">${x}</div>`).join('') + '<div class="pc-day empty"></div>'.repeat(first);
+    for (let d = 1; d <= last; d++) {
+      const k = _pIso(new Date(y, mo, d)), inR = k >= p.start_date && k <= p.end_date;
+      const w = (want[k] || []).length, c = (cannot[k] || []).length;
+      const tip = named && inR ? ` title="${esc([w ? '원해요: ' + want[k].join(', ') : '', c ? '안 돼요: ' + cannot[k].join(', ') : ''].filter(Boolean).join('\n'))}"` : '';
+      cal += `<div class="pc-day${inR ? '' : ' off'}${best.includes(k) ? ' best' : ''}${c ? ' blocked' : ''}"${tip}><span class="n">${d}</span>${inR && w ? `<span class="w">○ ${w}</span>` : ''}${inR && c ? `<span class="c">✕ ${c}</span>` : ''}</div>`;
+    }
+    cal += '</div></div>'; m = new Date(y, mo + 1, 1);
+  }
+
+  const bestTxt = best.length ? `추천: <b style="color:var(--ac)">${best.map(_pFmt).join(', ')}</b> — 안 되는 사람 없이 ${top}명이 원해요.` : (rs.length ? '안 되는 사람이 없으면서 원하는 사람이 있는 날이 아직 없어요.' : '아직 응답이 없어요.');
+  const table = named && rs.length ? `<table class="m-table" style="margin-top:1.25rem"><thead><tr><th>이름</th><th>원해요</th><th>안 돼요</th><th></th></tr></thead><tbody>` +
+    rs.map(r => `<tr><td>${esc(r.name)}</td><td>${(r.want || []).map(_pFmt).join(', ') || '-'}</td><td>${(r.cannot || []).map(_pFmt).join(', ') || '-'}</td><td><button class="btn btn-ghost btn-sm" onclick="pollDelResp('${id}','${r.id}')">삭제</button></td></tr>`).join('') + '</tbody></table>' : '';
+
+  document.querySelector(`#poll_${id} .poll-body`).innerHTML = `
+    <div class="poll-acts">
+      <button class="btn btn-primary btn-sm" onclick="pollCopy('${id}')">응답 링크 복사</button>
+      <a class="btn btn-ghost btn-sm" href="${pollLink(id)}" target="_blank">응답 화면 보기</a>
+      <button class="btn btn-ghost btn-sm" onclick="pollSetOpen('${id}',${!p.open})">${p.open ? '응답 마감' : '다시 열기'}</button>
+      <button class="btn btn-ghost btn-sm" style="color:#E5484D" onclick="pollDelete('${id}')">조사 삭제</button>
+    </div>
+    ${p.description ? `<div style="font-size:.85rem;color:var(--ts);margin-bottom:.75rem;white-space:pre-wrap">${esc(p.description)}</div>` : ''}
+    <div style="font-size:.9rem;margin-bottom:.25rem">${bestTxt}</div>
+    <div class="pc-legend"><span style="color:#2D6BE4;font-weight:700">○ 원해요</span> · <span style="color:#E5484D;font-weight:700">✕ 안 돼요</span> 인원수${named ? ' · 날짜에 마우스를 올리면 이름이 보여요' : ''}</div>
+    <div class="pc-months">${cal}</div>${table}`;
+}
+
+function pollCopy(id) { navigator.clipboard.writeText(pollLink(id)).then(() => toast('응답 링크를 복사했어요!')); }
+
+async function pollSetOpen(id, open) {
+  if (!(await sbPatch('JD_polls', id, { open }))) return toast('바꾸지 못했어요.', true);
+  toast(open ? '다시 열었어요.' : '응답을 마감했어요.');
+  await loadPolls(); pollToggle(id);
+}
+async function pollDelete(id) {
+  const n = (_pollResp[id] || []).length;
+  if (!confirm(`이 조사를 삭제할까요?${n ? ` 응답 ${n}개도 함께 지워지고 되돌릴 수 없어요.` : ''}`)) return;
+  if (!(await sbDelete('JD_polls', id))) return toast('삭제하지 못했어요.', true);
+  toast('삭제했어요.'); loadPolls();
+}
+async function pollDelResp(pid, rid) {
+  if (!confirm('이 응답을 삭제할까요?')) return;
+  if (!(await sbDelete('JD_poll_responses', rid))) return toast('삭제하지 못했어요.', true);
+  await loadPolls(); pollToggle(pid);
 }
 
 // Toast
