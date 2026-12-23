@@ -511,10 +511,10 @@ document.addEventListener('click',function(e){
     const p=Math.min((performance.now()-t0)/1500,1);
     bar.style.width=(p*100)+'%';
     if(p>=1){done=true;location.href='admin/dashboard.html';return;}
-    raf=requestAnimationFrame(tick);
+    raf=setTimeout(tick,16);
   }
-  function start(e){ if(e.type==='touchstart')e.preventDefault(); done=false; t0=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(tick); }
-  function stop(){ if(done)return; cancelAnimationFrame(raf); bar.style.width='0'; }
+  function start(e){ if(e.type==='touchstart')e.preventDefault(); done=false; t0=performance.now(); clearTimeout(raf); raf=setTimeout(tick,16); }
+  function stop(){ if(done)return; clearTimeout(raf); bar.style.width='0'; }
   logo.addEventListener('mousedown',start);
   logo.addEventListener('touchstart',start,{passive:false});
   ['mouseup','mouseleave','touchend','touchcancel'].forEach(ev=>logo.addEventListener(ev,stop));
