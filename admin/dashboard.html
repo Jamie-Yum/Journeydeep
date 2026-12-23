@@ -355,6 +355,9 @@ tbody tr:hover td{background:var(--bg)}
 .poll-sub{font-size:.8rem;color:var(--tl)}
 .poll-body{display:none;border-top:1px solid var(--be);padding:1.1rem}
 .poll-row.open .poll-body{display:block}
+.poll-mode-sw{display:inline-flex;border:1.5px solid rgba(120,120,160,.22);border-radius:999px;padding:2px;gap:2px}
+.poll-mode-sw button{border:none;background:none;padding:.3rem .8rem;border-radius:999px;font:inherit;font-size:.8rem;font-weight:600;color:var(--tl);cursor:pointer}
+.poll-mode-sw button.on{background:var(--ac);color:#fff}
 .poll-acts{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
 .pc-months{display:flex;flex-wrap:wrap;gap:1.25rem}
 .pc-month{flex:1;min-width:280px;max-width:420px}
@@ -2116,12 +2119,16 @@ function pollRenderBody(id) {
 
   const bestTxt = best.length ? `추천: <b style="color:var(--ac)">${best.map(_pFmt).join(', ')}</b> — 안 되는 사람 없이 ${top}명이 원해요.` : (rs.length ? '안 되는 사람이 없으면서 원하는 사람이 있는 날이 아직 없어요.' : '아직 응답이 없어요.');
   const table = named && rs.length ? `<table class="m-table" style="margin-top:1.25rem"><thead><tr><th>이름</th><th>원해요</th><th>안 돼요</th><th></th></tr></thead><tbody>` +
-    rs.map(r => `<tr><td>${esc(r.name)}</td><td>${(r.want || []).map(_pFmt).join(', ') || '-'}</td><td>${(r.cannot || []).map(_pFmt).join(', ') || '-'}</td><td><button class="btn btn-ghost btn-sm" onclick="pollDelResp('${id}','${r.id}')">삭제</button></td></tr>`).join('') + '</tbody></table>' : '';
+    rs.map(r => `<tr><td>${r.name ? esc(r.name) : '<span style="color:var(--tl)">(익명)</span>'}</td><td>${(r.want || []).map(_pFmt).join(', ') || '-'}</td><td>${(r.cannot || []).map(_pFmt).join(', ') || '-'}</td><td><button class="btn btn-ghost btn-sm" onclick="pollDelResp('${id}','${r.id}')">삭제</button></td></tr>`).join('') + '</tbody></table>' : '';
 
   document.querySelector(`#poll_${id} .poll-body`).innerHTML = `
     <div class="poll-acts">
       <button class="btn btn-primary btn-sm" onclick="pollCopy('${id}')">응답 링크 복사</button>
       <a class="btn btn-ghost btn-sm" href="${pollLink(id)}" target="_blank">응답 화면 보기</a>
+      <div class="poll-mode-sw">
+        <button class="${named ? 'on' : ''}" onclick="pollSetMode('${id}','named')">이름 받기</button>
+        <button class="${named ? '' : 'on'}" onclick="pollSetMode('${id}','anonymous')">완전 익명</button>
+      </div>
       <button class="btn btn-ghost btn-sm" onclick="pollSetOpen('${id}',${!p.open})">${p.open ? '응답 마감' : '다시 열기'}</button>
       <button class="btn btn-ghost btn-sm" style="color:#E5484D" onclick="pollDelete('${id}')">조사 삭제</button>
     </div>
@@ -2133,6 +2140,17 @@ function pollRenderBody(id) {
 
 function pollCopy(id) { navigator.clipboard.writeText(pollLink(id)).then(() => toast('응답 링크를 복사했어요!')); }
 
+async function pollSetMode(id, mode) {
+  const p = _polls.find(x => x.id === id);
+  if (p.mode === mode) return;
+  const n = (_pollResp[id] || []).length;
+  if (n && !confirm(mode === 'anonymous'
+    ? '완전 익명으로 바꿀까요? 이미 받은 이름은 화면에서 숨겨지고, 이후 응답은 이름 없이 받아요.'
+    : '이름 받기로 바꿀까요? 이후 응답부터 이름을 받아요. 이전 익명 응답은 (익명)으로 표시돼요.')) return;
+  if (!(await sbPatch('JD_polls', id, { mode }))) return toast('바꾸지 못했어요.', true);
+  toast(mode === 'named' ? '이름 받기로 바꿨어요.' : '완전 익명으로 바꿨어요.');
+  await loadPolls(); pollToggle(id);
+}
 async function pollSetOpen(id, open) {
   if (!(await sbPatch('JD_polls', id, { open }))) return toast('바꾸지 못했어요.', true);
   toast(open ? '다시 열었어요.' : '응답을 마감했어요.');
