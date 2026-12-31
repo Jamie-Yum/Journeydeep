@@ -186,7 +186,8 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;o
   #s9_hero{padding:4rem 1.25rem 2rem!important}
   #s9_schedule{max-width:100%!important}
 }
-</style></head><body><nav class="nav" id="nav">
+</style><script src="../season.js?v=1"></script>
+</head><body><nav class="nav" id="nav">
   <a href="../index.html" class="nav-logo" id="navLogo">
     <span class="nav-logo-text">조니딥</span>
     <span class="nav-logo-sub">JourneyDeep</span>
@@ -227,7 +228,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;o
 <div class="info-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem;margin-top:0">
 <div class="reveal" style="padding:1.25rem 1.5rem;background:var(--wh);border-radius:var(--r-sm);box-shadow:0 2px 16px rgba(26,26,46,.08)">
   <div style="font-size:.78rem;font-weight:600;color:var(--ac);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.4rem">기간</div>
-  <div style="font-size:1rem;color:var(--dk);font-weight:500;line-height:1.6">2026년 8월 ~ 12월</div>
+  <div style="font-size:1rem;color:var(--dk);font-weight:500;line-height:1.6" data-season="period">2026년 8월 ~ 12월</div>
 </div><div class="reveal" style="padding:1.25rem 1.5rem;background:var(--wh);border-radius:var(--r-sm);box-shadow:0 2px 16px rgba(26,26,46,.08)">
   <div style="font-size:.78rem;font-weight:600;color:var(--ac);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.4rem">모임 시간</div>
   <div id="s9_meeting_time" style="font-size:1rem;color:var(--dk);font-weight:500;line-height:1.6">09:30~12:00 (2시간 30분, 10분 휴식 포함)</div>
@@ -244,7 +245,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;o
 </div>
 </div></section><section class="section" id="season-books" style="background:var(--bg)"><div class="section-container">
 <div class="section-eyebrow reveal">Contents</div>
-<h2 class="section-title reveal">시즌 9 일정 · 총 5회차</h2>
+<h2 class="section-title reveal"><span data-season="name">시즌 9</span> 일정 · 총 <span data-season="count">5</span>회차</h2>
 <div id="s9_schedule" style="display:flex;flex-direction:column;gap:.75rem;margin-top:1.5rem;max-width:760px">
 <div class="reveal" style="display:grid;grid-template-columns:60px 1fr;gap:1.5rem;align-items:center;padding:1rem 1.25rem;background:var(--wh);border-radius:var(--r-sm);box-shadow:0 2px 16px rgba(26,26,46,.08)">
   <div style="text-align:center"><div style="font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:700;color:var(--ac)">1회차</div><div style="font-size:.72rem;color:var(--tl);font-weight:600;margin-top:.3rem">08/08</div></div>
@@ -311,9 +312,9 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;o
 </div>
 </div></section><section class="apply-section" id="season-cta"><div class="section-container" style="position:relative;z-index:1">
 <div class="section-eyebrow reveal">Join Us</div>
-<h2 class="section-title reveal">조니딥 시즌 9 신청하기</h2>
+<h2 class="section-title reveal">조니딥 <span data-season="name">시즌 9</span> 신청하기</h2>
 <p class="section-desc reveal" style="margin:0 auto 1.75rem;text-align:center">조직문화에 관심 있는 분이라면 누구나 환영합니다.<br>함께 읽고, 토론하고, 성장하는 여정에 합류해 주세요.</p>
-<div class="reveal"><a href="../join/s9.html" target="_blank" class="apply-cta-btn">시즌 9 신청 →</a></div>
+<div class="reveal"><a href="../join/s9.html" target="_blank" data-season="cta" class="apply-cta-btn">시즌 9 신청 →</a></div>
 </div></section><footer class="footer"><div style="display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto"><p>© 2022–2026 조니딥 JourneyDeep. 조직문화 니즈를 딥하게.</p><a href="../admin/dashboard.html" class="jd-admin-btn" title="관리자" style="font-size:.7rem;font-weight:700;letter-spacing:.08em;color:rgba(255,255,255,.25);text-decoration:none;padding:.35rem .75rem;border:1px solid rgba(255,255,255,.1);transition:all .2s">관리</a></div></footer><script>const nav=document.getElementById('nav');nav.classList.add('scrolled');window.addEventListener('scroll',()=>{nav&&(window.scrollY>50?nav.classList.add('scrolled'):nav.classList.add('scrolled'))});function toggleMenu(){document.getElementById('navLinks')?.classList.toggle('open')}
 document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{document.getElementById('navLinks')?.classList.remove('open')}));
 document.addEventListener('click',function(e){
@@ -400,7 +401,10 @@ if(!document.getElementById('shakeStyle')){var ss=document.createElement('style'
 (function(){
   var SU='https://dvlrzbckneucpvlacdll.supabase.co';
   var SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2bHJ6YmNrbmV1Y3B2bGFjZGxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5ODE0OTUsImV4cCI6MjA5MDU1NzQ5NX0.ofzGfyjndiT-FAIcG9TCFtUSXsagTBYOnhsP91vx0sE';
-  fetch(SU+'/rest/v1/JD_programs?badge=eq.시즌%209&select=fee,capacity,venue,meeting_time,image_url&limit=1',{
+  JD.season.then(function(cur){
+  if(!cur)return;
+  var SN=encodeURIComponent(cur.badge);
+  fetch(SU+'/rest/v1/JD_programs?badge=eq.'+SN+'&select=fee,capacity,venue,meeting_time,image_url&limit=1',{
     headers:{'apikey':SK,'Authorization':'Bearer '+SK}
   }).then(function(r){return r.json();}).then(function(rows){
     if(!rows||!rows[0])return;
@@ -414,8 +418,8 @@ if(!document.getElementById('shakeStyle')){var ss=document.createElement('style'
 
   // 시즌9 일정+책 동적 로딩
   Promise.all([
-    fetch(SU+'/rest/v1/JD_programs?badge=eq.시즌%209&select=sessions&limit=1',{headers:{'apikey':SK,'Authorization':'Bearer '+SK}}).then(function(r){return r.json();}),
-    fetch(SU+'/rest/v1/JD_books?category=eq.시즌%209&is_recommended=eq.false&select=title,author,cover_url,session,sort_order&order=sort_order.asc',{headers:{'apikey':SK,'Authorization':'Bearer '+SK}}).then(function(r){return r.json();})
+    fetch(SU+'/rest/v1/JD_programs?badge=eq.'+SN+'&select=sessions&limit=1',{headers:{'apikey':SK,'Authorization':'Bearer '+SK}}).then(function(r){return r.json();}),
+    fetch(SU+'/rest/v1/JD_books?category=eq.'+SN+'&is_recommended=eq.false&select=title,author,cover_url,session,sort_order&order=sort_order.asc',{headers:{'apikey':SK,'Authorization':'Bearer '+SK}}).then(function(r){return r.json();})
   ]).then(function(results){
     var progs=results[0], books=results[1];
     var wrap=document.getElementById('s9_schedule');
@@ -450,6 +454,7 @@ if(!document.getElementById('shakeStyle')){var ss=document.createElement('style'
       :'';
     wrap.innerHTML=rowsHtml+unassignedHtml;
   }).catch(function(){});
+  });
 })();
 (function(){var SU='https://dvlrzbckneucpvlacdll.supabase.co',SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2bHJ6YmNrbmV1Y3B2bGFjZGxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5ODE0OTUsImV4cCI6MjA5MDU1NzQ5NX0.ofzGfyjndiT-FAIcG9TCFtUSXsagTBYOnhsP91vx0sE';fetch(SU+'/rest/v1/JD_site_settings?select=key,value',{headers:{'apikey':SK,'Authorization':'Bearer '+SK}}).then(function(r){return r.json();}).then(function(rows){if(!Array.isArray(rows))return;rows.forEach(function(row){if(row.key==='hero_program_jd'&&row.value){var el=document.getElementById('s9_hero');if(el){el.style.backgroundImage='url('+row.value+')';el.style.backgroundSize='cover';el.style.backgroundPosition='center';}}});}).catch(function(){});})();
 </script>

@@ -112,7 +112,8 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;o
   .values-grid{grid-template-columns:1fr!important}
   .people-grid{grid-template-columns:1fr 1fr!important}
 }
-</style></head><body>
+</style><script src="../season.js?v=1"></script>
+</head><body>
 
 <nav class="nav" id="nav">
   <a href="../index.html" class="nav-logo" id="navLogo">
@@ -179,7 +180,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;o
         <div>
           <div class="price-label">정규 멤버</div>
           <div class="price-value">시즌 전체 참여</div>
-          <div class="price-sub">8월 ~ 12월 · 총 5회차</div>
+          <div class="price-sub"><span data-season="period">시즌 전체</span> · 총 <span data-season="count">5</span>회차</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:.35rem;align-items:flex-end;text-align:right">
           <div style="font-size:.72rem;color:var(--tl)">신규 <span class="price-scope" id="fee_member_display" style="font-size:.9rem;font-weight:700;color:var(--dk)">추후 안내</span></div>
@@ -363,13 +364,21 @@ function validateFields(fields, prefix) {
 }
 
 function submitToSupabase(season, data, formEl, successEl, btnEl, successMsg) {
+  var btnLabel = btnEl.textContent;
   btnEl.disabled = true; btnEl.textContent = '제출 중...';
   var payload = { season: season, fields: JSON.stringify(data), submitted_at: new Date().toISOString() };
   fetch(SUPA_URL + '/rest/v1/JD_applications', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Prefer': 'return=minimal' },
     body: JSON.stringify(payload)
-  }).then(function(){ onDone(formEl, successEl, successMsg); }).catch(function(){ onDone(formEl, successEl, successMsg); });
+  }).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    onDone(formEl, successEl, successMsg);
+  }).catch(function(e){
+    console.error('신청 저장 실패', e);
+    btnEl.disabled = false; btnEl.textContent = btnLabel;
+    alert('신청이 접수되지 않았어요. 쓰신 내용은 그대로 남아 있으니 잠시 후 다시 눌러 주세요.');
+  });
 }
 
 function onDone(formEl, successEl, successMsg) {
@@ -429,6 +438,11 @@ document.getElementById('guestForm').addEventListener('submit', function(e) {
     if (gExEl && p.fee_guest_existing) gExEl.textContent = p.fee_guest_existing;
 
     var sessions = p.sessions || [];
+    if (!urlSeason && JD.phase(p) === 'ended') {
+      if (descEl) descEl.innerHTML = _activeSeason + ' 모집은 끝났습니다.<br>다음 시즌 모집이 열리면 이 페이지에서 신청하실 수 있어요.';
+      document.querySelector('.tab-bar').style.display = 'none';
+      document.querySelectorAll('.tab-panel').forEach(function(el){ el.style.display = 'none'; });
+    }
 
     // 도서 fetch 후 일정+설문 렌더
     var encoded = encodeURIComponent(_activeSeason);
@@ -450,7 +464,7 @@ document.getElementById('guestForm').addEventListener('submit', function(e) {
     if (ff.member_success) _memberSuccessMsg = ff.member_success;
     if (ff.guest_success)  _guestSuccessMsg  = ff.guest_success;
     if (ff.header_title) { var ht = document.getElementById('apply-title'); if (ht) ht.textContent = ff.header_title; }
-    if (ff.header_desc)  { var hd = document.getElementById('apply-desc');  if (hd) hd.innerHTML = ff.header_desc.replace(/\n/g,'<br>'); }
+    if (ff.header_desc && (urlSeason || JD.phase(p) !== 'ended'))  { var hd = document.getElementById('apply-desc');  if (hd) hd.innerHTML = ff.header_desc.replace(/\n/g,'<br>'); }
     renderFields(_memberFields, 'm-fields', 'm');
     renderFields(_guestFields,  'g-fields', 'g');
   }).catch(function() {

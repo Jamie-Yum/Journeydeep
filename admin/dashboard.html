@@ -883,6 +883,7 @@ tbody tr:hover td{background:var(--bg)}
         <div class="card-title" style="margin:0">등록된 프로그램 <span id="pg_count" style="font-size:.8rem;font-weight:400;color:var(--tl)"></span></div>
         <div style="display:flex;gap:.5rem">
           <button class="btn btn-ghost btn-sm" onclick="loadPrograms()">새로고침</button>
+          <button class="btn btn-ghost btn-sm" onclick="pgDraftNext()">다음 시즌 초안 만들기</button>
           <button class="btn btn-primary btn-sm" onclick="pgOpenModal()">+ 새 프로그램</button>
         </div>
       </div>
@@ -1307,6 +1308,10 @@ async function doLogout() {
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 // ── 슬라이드 패널 ─────────────────────────────────────
+// 지금 회차를 관리 중인 시즌. 기본은 현재 시즌
+let _opSeason = '시즌 9', _opPicked = false;
+const opKey = k => `s${(_opSeason.match(/\d+/) || ['9'])[0]}_${k}`;
+
 let _ssSlides = [], _ssIdx = 0;
 
 async function loadSlidePanel() {
@@ -1314,9 +1319,9 @@ async function loadSlidePanel() {
   grid.innerHTML = '<div style="color:var(--tl);font-size:.88rem">불러오는 중...</div>';
   const H = {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY};
   const [progRes, booksRes, propRes] = await Promise.all([
-    fetch(`${SUPA_URL}/rest/v1/JD_programs?badge=eq.시즌 9&select=sessions`, {headers:H}),
-    fetch(`${SUPA_URL}/rest/v1/JD_books?category=eq.시즌 9&is_recommended=eq.false&select=title,session&order=sort_order.asc`, {headers:H}),
-    fetch(`${SUPA_URL}/rest/v1/JD_session_messages?select=session_n&type=eq.proposal&season=eq.${encodeURIComponent('시즌 9')}`, {headers:H})
+    fetch(`${SUPA_URL}/rest/v1/JD_programs?badge=eq.${encodeURIComponent(_opSeason)}&select=sessions`, {headers:H}),
+    fetch(`${SUPA_URL}/rest/v1/JD_books?category=eq.${encodeURIComponent(_opSeason)}&is_recommended=eq.false&select=title,session&order=sort_order.asc`, {headers:H}),
+    fetch(`${SUPA_URL}/rest/v1/JD_session_messages?select=session_n&type=eq.proposal&season=eq.${encodeURIComponent(_opSeason)}`, {headers:H})
   ]);
   const progs = await progRes.json();
   const books = await booksRes.json();
@@ -1355,7 +1360,7 @@ async function openSS(sessionN, bookTitle) {
   overlay.classList.add('open');
   document.addEventListener('keydown', ssKey);
 
-  const r = await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?type=eq.proposal&season=eq.${encodeURIComponent('시즌 9')}&session_n=eq.${sessionN}&select=content`, {headers: SUPA_HEADERS});
+  const r = await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?type=eq.proposal&season=eq.${encodeURIComponent(_opSeason)}&session_n=eq.${sessionN}&select=content`, {headers: SUPA_HEADERS});
   const data = await r.json();
   if (!data?.length) {
     document.getElementById('ssStage').innerHTML = '<div style="color:rgba(255,255,255,.4)">발제문이 없어요.</div>';
@@ -1514,15 +1519,16 @@ async function loadS9Sessions() {
   list.innerHTML = '<div style="color:var(--tl);font-size:.85rem">불러오는 중…</div>';
   const H = {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY};
   const [progRes, booksRes, lockRes] = await Promise.all([
-    fetch(`${SUPA_URL}/rest/v1/JD_programs?badge=eq.시즌 9&select=id,sessions`, {headers:H, cache:'no-store'}),
-    fetch(`${SUPA_URL}/rest/v1/JD_books?category=eq.시즌 9&is_recommended=eq.false&select=title,author,session&order=sort_order.asc`, {headers:H}),
-    fetch(`${SUPA_URL}/rest/v1/JD_site_settings?key=eq.s9_session_locks&select=value`, {headers:H, cache:'no-store'})
+    fetch(`${SUPA_URL}/rest/v1/JD_programs?badge=eq.${encodeURIComponent(_opSeason)}&select=id,sessions`, {headers:H, cache:'no-store'}),
+    fetch(`${SUPA_URL}/rest/v1/JD_books?category=eq.${encodeURIComponent(_opSeason)}&is_recommended=eq.false&select=title,author,session&order=sort_order.asc`, {headers:H}),
+    fetch(`${SUPA_URL}/rest/v1/JD_site_settings?key=eq.${opKey('session_locks')}&select=value`, {headers:H, cache:'no-store'})
   ]);
   const progs = await progRes.json();
   const books = await booksRes.json();
   const locks = await lockRes.json();
-  if (!progs[0]) { list.innerHTML = '<div style="color:var(--red)">시즌 9 프로그램을 먼저 등록해 주세요.</div>'; return; }
+  if (!progs[0]) { list.innerHTML = '<div style="color:var(--red)">프로그램을 먼저 등록해 주세요.</div>'; return; }
   _s9ProgId = progs[0].id;
+  _s9Locks = {};
   const raw = locks[0] ? JSON.parse(locks[0].value) : {};
   // normalize all entries to object format
   Object.keys(raw).forEach(k => { _s9Locks[k] = normalizeLock(raw[k]); });
@@ -1548,7 +1554,7 @@ function renderS9Sessions(sessions, books) {
   list.innerHTML = sessions.map((s, i) => {
     const bks = (books||[]).filter(b => b.session === s.n);
     const bk = bks[0] || {};
-    const status = s.d < today ? '완료' : s.d === today ? '오늘' : '예정';
+    const status = !s.d ? '예정' : s.d < today ? '완료' : s.d === today ? '오늘' : '예정';
     const statusBg = s.d < today ? 'rgba(16,185,129,.12)' : s.d === today ? 'rgba(45,107,228,.12)' : 'rgba(120,120,160,.1)';
     const statusColor = s.d < today ? '#059669' : s.d === today ? 'var(--ac)' : 'var(--tl)';
     const lk = normalizeLock(_s9Locks[s.n]);
@@ -1557,7 +1563,7 @@ function renderS9Sessions(sessions, books) {
     <div style="display:grid;grid-template-columns:90px 140px 1fr 52px 56px 52px 56px 64px 64px;gap:0;padding:.75rem 1.25rem;align-items:center;border-bottom:1px solid var(--bd);background:${isSelected?'rgba(45,107,228,.04)':'var(--wh)'};transition:background .15s">
       <div>
         <div style="font-size:.83rem;font-weight:700;color:var(--dk);margin-bottom:.2rem">${s.n}</div>
-        <span class="chip ${s.d < today ? 'chip-green' : s.d === today ? 'chip-blue' : 'chip-gray'}">${status}</span>
+        <span class="chip ${!s.d ? 'chip-gray' : s.d < today ? 'chip-green' : s.d === today ? 'chip-blue' : 'chip-gray'}">${status}</span>
       </div>
       <div>
         <input type="date" id="s9s-date-${i}" value="${s.d||''}"
@@ -1591,13 +1597,13 @@ async function toggleS9Lock(sessionLabel, field) {
 async function saveS9Locks() {
   const H = {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY,
              'Content-Type': 'application/json', 'Prefer': 'return=minimal'};
-  const existing = await fetch(`${SUPA_URL}/rest/v1/JD_site_settings?key=eq.s9_session_locks&select=key`, {
+  const existing = await fetch(`${SUPA_URL}/rest/v1/JD_site_settings?key=eq.${opKey('session_locks')}&select=key`, {
     headers: {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY}
   });
   const rows = await existing.json();
-  const body = JSON.stringify({key:'s9_session_locks', value: JSON.stringify(_s9Locks)});
+  const body = JSON.stringify({key:opKey('session_locks'), value: JSON.stringify(_s9Locks)});
   if (rows.length > 0) {
-    await fetch(`${SUPA_URL}/rest/v1/JD_site_settings?key=eq.s9_session_locks`, {method:'PATCH', headers:H, body});
+    await fetch(`${SUPA_URL}/rest/v1/JD_site_settings?key=eq.${opKey('session_locks')}`, {method:'PATCH', headers:H, body});
   } else {
     await fetch(`${SUPA_URL}/rest/v1/JD_site_settings`, {method:'POST', headers:H, body});
   }
@@ -1791,8 +1797,8 @@ async function loadS9Records(n) {
   rEl.innerHTML = '<div style="font-size:.82rem;color:var(--tl)">불러오는 중…</div>';
 
   const [qRes, rRes] = await Promise.all([
-    fetch(`${SUPA_URL}/rest/v1/JD_session_messages?season=eq.시즌 9&session_n=eq.${n}&type=in.(question_book,question_work,question_feeling)&order=created_at.asc`, {headers: H}),
-    fetch(`${SUPA_URL}/rest/v1/JD_reflections?session=eq.${encodeURIComponent('시즌 9 ' + n + '회차')}&order=submitted_at.asc`, {headers: H})
+    fetch(`${SUPA_URL}/rest/v1/JD_session_messages?season=eq.${encodeURIComponent(_opSeason)}&session_n=eq.${n}&type=in.(question_book,question_work,question_feeling)&order=created_at.asc`, {headers: H}),
+    fetch(`${SUPA_URL}/rest/v1/JD_reflections?session=eq.${encodeURIComponent(_opSeason + ' ' + n + '회차')}&order=submitted_at.asc`, {headers: H})
   ]);
   const questions = await qRes.json();
   const reflections = await rRes.json();
@@ -1848,7 +1854,7 @@ async function selectS9Session(label, n) {
   switchS9Tab('content');
 
   const H = {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY};
-  const r = await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?season=eq.시즌 9&session_n=eq.${n}&type=in.(proposal,archive)&order=created_at.desc`, {headers: H});
+  const r = await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?season=eq.${encodeURIComponent(_opSeason)}&session_n=eq.${n}&type=in.(proposal,archive)&order=created_at.desc`, {headers: H});
   const rows = await r.json();
   const proposal = rows.find(r => r.type === 'proposal');
   const archive = rows.find(r => r.type === 'archive');
@@ -1871,7 +1877,7 @@ const FMT_COLORS = {open:'#2D6BE4', ox:'#0A8A5C', likert:'#7C3AED'};
 async function loadS9Questions() {
   if (!_s9SelSession) return;
   const H = {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY};
-  const r = await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?season=eq.시즌 9&session_n=eq.${_s9SelSession.n}&type=eq.admin_question&order=created_at.asc`, {headers: H});
+  const r = await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?season=eq.${encodeURIComponent(_opSeason)}&session_n=eq.${_s9SelSession.n}&type=eq.admin_question&order=created_at.asc`, {headers: H});
   const data = await r.json();
   renderS9Questions(Array.isArray(data) ? data : []);
 }
@@ -1901,7 +1907,7 @@ async function addS9Question() {
   const H = {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal'};
   await fetch(`${SUPA_URL}/rest/v1/JD_session_messages`, {
     method: 'POST', headers: H,
-    body: JSON.stringify({season:'시즌 9', session_n: _s9SelSession.n, type:'admin_question', author:'admin', content: JSON.stringify({text, format: fmtSel.value})})
+    body: JSON.stringify({season:_opSeason, session_n: _s9SelSession.n, type:'admin_question', author:'admin', content: JSON.stringify({text, format: fmtSel.value})})
   });
   input.value = '';
   loadS9Questions();
@@ -1914,13 +1920,13 @@ async function deleteS9Question(id) {
 }
 function previewSlideshow() {
   if (!_s9SelSession) { alert('회차를 먼저 선택하세요.'); return; }
-  window.open(`https://journey-deep.kr/community/jd-s9.html?slide=${_s9SelSession.n}`, '_blank');
+  window.open(`https://journey-deep.kr/community/jd-s9.html?season=${encodeURIComponent(_opSeason)}&slide=${_s9SelSession.n}`, '_blank');
 }
 async function loadSlideConfig() {
   if (!_s9SelSession) return;
   const n = _s9SelSession.n;
   const H = {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY};
-  const r = await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?season=eq.시즌 9&session_n=eq.${n}&type=eq.slide_config&order=created_at.desc&limit=1`, {headers: H});
+  const r = await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?season=eq.${encodeURIComponent(_opSeason)}&session_n=eq.${n}&type=eq.slide_config&order=created_at.desc&limit=1`, {headers: H});
   const data = await r.json();
   let cfg = {};
   if (Array.isArray(data) && data.length) { try { cfg = JSON.parse(data[0].content); } catch {} }
@@ -1949,11 +1955,24 @@ async function saveSlideConfig() {
     outro: document.getElementById('scfg-outro').value.trim(),
   };
   const H = {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal'};
-  await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?season=eq.시즌 9&session_n=eq.${n}&type=eq.slide_config`, {method:'DELETE', headers:H});
-  await fetch(`${SUPA_URL}/rest/v1/JD_session_messages`, {method:'POST', headers:H, body:JSON.stringify({season:'시즌 9',session_n:n,type:'slide_config',author:'admin',content:JSON.stringify(cfg)})});
+  const ok = await s9Replace(n, 'slide_config', 'admin', JSON.stringify(cfg));
   const msg = document.getElementById('scfg-msg');
-  msg.textContent = '저장됨 ✓';
+  msg.textContent = ok ? '저장됨 ✓' : '저장하지 못했어요';
   setTimeout(() => { msg.textContent = ''; }, 2000);
+}
+
+// 새 글을 먼저 저장하고, 성공했을 때만 이전 글을 지운다
+async function s9Replace(n, type, author, content) {
+  const H = {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json'};
+  const base = `${SUPA_URL}/rest/v1/JD_session_messages`, season = _opSeason;
+  try {
+    const res = await fetch(base, {method:'POST', headers:{...H, 'Prefer':'return=representation'},
+      body: JSON.stringify({season, session_n:n, type, author, content})});
+    const row = res.ok ? (await res.json())[0] : null;
+    if (!row) return false;
+    const del = await fetch(`${base}?season=eq.${encodeURIComponent(season)}&session_n=eq.${n}&type=eq.${type}&id=neq.${row.id}`, {method:'DELETE', headers:H});
+    return del.ok;
+  } catch (e) { console.error(e); return false; }
 }
 
 async function saveS9Content(type) {
@@ -1964,13 +1983,10 @@ async function saveS9Content(type) {
   if (!html || html === '<br>') return;
   msg.textContent = '저장 중…'; msg.style.color = 'var(--tl)';
   const H = {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal'};
-  await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?season=eq.시즌 9&session_n=eq.${_s9SelSession.n}&type=eq.${type}`, {method:'DELETE', headers:H});
-  const res = await fetch(`${SUPA_URL}/rest/v1/JD_session_messages`, {
-    method: 'POST', headers: H,
-    body: JSON.stringify({season:'시즌 9', session_n: _s9SelSession.n, type, author:'관리자', content: html})
-  });
-  if (res.ok) { msg.textContent = '저장됐어요 ✓'; msg.style.color = '#10B981'; }
-  else { msg.textContent = '저장 실패'; msg.style.color = '#EF4444'; }
+  const n = _s9SelSession.n;
+  const ok = await s9Replace(n, type, '관리자', html);
+  if (ok) { msg.textContent = '저장됐어요 ✓'; msg.style.color = '#10B981'; }
+  else { msg.textContent = '저장하지 못했어요. 글은 그대로 있으니 다시 눌러 주세요'; msg.style.color = '#EF4444'; }
   setTimeout(() => { msg.textContent = ''; }, 3000);
 }
 
@@ -2273,6 +2289,42 @@ async function saveProgram() {
   else toast('저장 중 오류가 발생했어요.', true);
 }
 
+let _pgRows = [];
+
+// 회차 관리 대상을 바꾼다 (공개 상태는 그대로)
+function opOpenSeason(badge) {
+  _opSeason = badge; _opPicked = true; _s9SelSession = null;
+  document.getElementById('s9content-card').style.display = 'none';
+  loadPrograms();
+}
+
+// 홈페이지 전체가 보여 주는 '현재 시즌'을 바꾼다
+async function pgSetCurrent(id) {
+  const p = _pgRows.find(x => x.id === id);
+  if (!confirm(`${p.badge}을(를) 현재 시즌으로 바꿀까요?\n홈·소개·신청·활동 페이지가 모두 ${p.badge}로 바뀌고, 첫 모임 전이면 신청을 받기 시작해요.`)) return;
+  if (!(await sbPatch('JD_programs', id, { is_current: true, visible: true }))) return toast('바꾸지 못했어요.', true);
+  for (const o of _pgRows.filter(x => x.is_current && x.id !== id)) {
+    if (!(await sbPatch('JD_programs', o.id, { is_current: false }))) toast(`${o.badge}의 현재 표시를 끄지 못했어요.`, true);
+  }
+  _opPicked = false; toast(`현재 시즌은 ${p.badge}예요.`); loadPrograms();
+}
+
+// 가장 최근 시즌의 형식을 복사해 비공개 초안을 만든다
+async function pgDraftNext() {
+  const last = _pgRows.filter(p => p.season_number && /^시즌/.test(p.badge || '')).sort((a, b) => b.season_number - a.season_number)[0];
+  if (!last) return toast('복사할 시즌이 없어요.', true);
+  const n = last.season_number + 1, badge = `시즌 ${n}`;
+  if (!confirm(`${last.badge}의 회비·정원·신청서를 복사해 ${badge} 초안을 만들까요?\n현재 시즌으로 바꾸기 전에는 홈페이지에 나오지 않아요.`)) return;
+  const { id, created_at, updated_at, ...copy } = last;
+  const swap = v => typeof v === 'string' ? v.replace(/시즌\s?\d+/g, badge) : v;
+  const ff = copy.form_fields ? JSON.parse(swap(JSON.stringify(copy.form_fields))) : copy.form_fields;
+  const ok = await sbPost('JD_programs', { ...copy, title: swap(copy.title), subtitle: swap(copy.subtitle), description: swap(copy.description),
+    form_fields: ff, badge, season_number: n, is_current: false, visible: false, date_start: null, date_end: null,
+    sessions: (last.sessions || []).map((s, i) => ({ d: '', n: `${i + 1}회차` })) });
+  if (!ok) return toast('초안을 만들지 못했어요.', true);
+  toast(`${badge} 초안을 만들었어요. 날짜를 채워 주세요.`); opOpenSeason(badge);
+}
+
 async function loadPrograms() {
   const data = await (await fetch(`${SUPA_URL}/rest/v1/JD_programs?order=season_number.desc`, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } })).json();
   const el = document.getElementById('pg_list');
@@ -2281,7 +2333,10 @@ async function loadPrograms() {
   const cnt = document.getElementById('pg_count');
   if (cnt) cnt.textContent = data.length ? `(${data.length}개)` : '';
   if (!data.length) { el.innerHTML = '<div style="color:var(--tl);font-size:.88rem">등록된 프로그램이 없어요.</div>'; return; }
+  _pgRows = data;
+  if (!_opPicked) _opSeason = (data.find(p => p.is_current) || {}).badge || _opSeason;
   el.innerHTML = data.map((p,i) => {
+    const op = p.badge === _opSeason;
     const pJson = JSON.stringify(p).replace(/'/g,"&#39;");
     const dateStr = (p.date_start||p.date_end) ? `${p.date_start||''}${p.date_end?' ~ '+p.date_end:''}` : '';
     return `
@@ -2293,7 +2348,7 @@ async function loadPrograms() {
         ${dateStr ? `<span class="pg-date">${dateStr}</span>` : ''}
         <span style="font-size:.8rem;color:var(--tl);transition:transform .2s" id="pg-arr-${i}">▾</span>
       </div>
-      <div class="pg-row-body${p.is_current?' open':''}" id="pg-body-${i}" data-current="${p.is_current?1:0}">
+      <div class="pg-row-body${op?' open':''}" id="pg-body-${i}" data-current="${p.is_current?1:0}">
         <div class="pg-detail-grid">
           ${p.subtitle ? `<div class="pg-detail-item" style="grid-column:1/-1"><label>부제목</label><span>${p.subtitle}</span></div>` : ''}
           ${p.meeting_time ? `<div class="pg-detail-item"><label>모임 시간</label><span>${p.meeting_time}</span></div>` : ''}
@@ -2308,10 +2363,13 @@ async function loadPrograms() {
         <div style="display:flex;gap:.4rem;flex-wrap:wrap">
           ${p.page_url ? `<a href="${p.page_url}" target="_blank" class="btn btn-ghost btn-sm">🔗 페이지</a>` : ''}
           ${p.apply_link ? `<a href="${p.apply_link}" target="_blank" class="btn btn-ghost btn-sm">✍ 신청</a>` : ''}
+          ${!op && /^시즌/.test(p.badge||'') ? `<button class="btn btn-ghost btn-sm" onclick="opOpenSeason('${p.badge}')">회차 관리</button>` : ''}
+          ${!p.is_current && /^시즌/.test(p.badge||'') ? `<button class="btn btn-ghost btn-sm" onclick="pgSetCurrent('${p.id}')">현재 시즌으로</button>
+          <a class="btn btn-ghost btn-sm" target="_blank" href="../join/s9.html?season=${encodeURIComponent(p.badge)}">신청 페이지 미리보기</a>` : ''}
           <button class="btn btn-ghost btn-sm" onclick='editProgram(${pJson})'>수정</button>
           <button class="btn btn-ghost btn-sm" style="color:#ef4444" onclick="deleteItem('JD_programs','${p.id}',loadPrograms)">삭제</button>
         </div>
-        ${p.is_current ? '<div class="pg-sess-title">회차 관리</div><div class="pg-sess-slot"></div>' : ''}
+        ${op ? '<div class="pg-sess-title">회차 관리</div><div class="pg-sess-slot"></div>' : ''}
       </div>
     </div>`;
   }).join('');
@@ -2490,7 +2548,10 @@ const SEASON_LABELS = {
   '시즌 9-member':     '시즌 9 정규',
   '시즌 9-guest':      '시즌 9 게스트',
 };
-function seasonLabel(s) { return SEASON_LABELS[s] || s || '—'; }
+function seasonLabel(s) {
+  const m = /^(시즌 ?\d+)-(member|guest)$/.exec(s || '');
+  return m ? `${m[1]} ${m[2] === 'member' ? '정규' : '게스트'}` : SEASON_LABELS[s] || s || '—';
+}
 
 async function initApplications() {
   // DB에서 존재하는 시즌 목록 자동 로드
