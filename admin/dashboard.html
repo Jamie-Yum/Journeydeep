@@ -2586,14 +2586,14 @@ async function initApplications() {
   const rows = await res.json();
   const seasons = [...new Set((rows||[]).map(r => r.season).filter(Boolean))].sort();
   const sel = document.getElementById('app_filter');
-  sel.innerHTML = '<option value="">전체</option>' + seasons.map(s => `<option value="${s}">${seasonLabel(s)}</option>`).join('');
+  sel.innerHTML = '<option value="">전체</option>' + seasons.map(s => `<option value="${esc(s)}">${esc(seasonLabel(s))}</option>`).join('');
 
   // 요약 카드
   const counts = {};
   seasons.forEach(s => { counts[s] = (rows||[]).filter(r => r.season === s).length; });
   const sumEl = document.getElementById('app_summary');
   sumEl.innerHTML = `<div class="stat"><div class="stat-label">전체 신청</div><div class="stat-val">${(rows||[]).length}</div></div>` +
-    seasons.map(s => `<div class="stat clickable" onclick="document.getElementById('app_filter').value='${s}';loadApplications()"><div class="stat-label">${seasonLabel(s)}</div><div class="stat-val" style="color:var(--ac)">${counts[s]}</div></div>`).join('');
+    seasons.map(s => `<div class="stat clickable" data-season="${esc(s)}" onclick="document.getElementById('app_filter').value=this.dataset.season;loadApplications()"><div class="stat-label">${esc(seasonLabel(s))}</div><div class="stat-val" style="color:var(--ac)">${counts[s]}</div></div>`).join('');
 
   await loadApplications();
 }
@@ -2621,11 +2621,12 @@ async function loadApplications() {
     const phone = fields['전화번호'] || '—';
     const date  = a.submitted_at ? new Date(a.submitted_at).toLocaleDateString('ko', {year:'2-digit',month:'2-digit',day:'2-digit'}) : '—';
     return `<tr>
-      <td><span class="chip chip-blue">${seasonLabel(a.season)}</span></td>
-      <td style="font-weight:600">${name}</td>
-      <td class="app-col-hide">${phone}</td>
+      <td><span class="chip chip-blue">${esc(seasonLabel(a.season))}</span></td>
+      <td style="font-weight:600">${esc(name)}</td>
+      <td class="app-col-hide">${esc(phone)}</td>
       <td class="app-col-hide" style="color:var(--tl)">${date}</td>
       <td style="white-space:nowrap">
+        ${appSeason(a) && _membersLoaded ? (appIsMember(a) ? '<span class="chip chip-green">회원 등록됨</span>' : `<button class="btn btn-primary btn-sm" onclick="registerApplicant(${i})">회원 등록</button>`) : ''}
         <button class="btn btn-ghost btn-sm" onclick='showAppDetail(${i})'>상세</button>
         <button class="btn btn-ghost btn-sm" onclick='moveApplication(${i})'>이동</button>
         <button class="btn btn-ghost btn-sm" style="color:var(--danger)" onclick='deleteApplication(${i})'>삭제</button>
@@ -2634,18 +2635,52 @@ async function loadApplications() {
   }).join('');
 }
 
+function appFields(a) { try { const f = typeof a.fields === 'string' ? JSON.parse(a.fields) : a.fields; return f || {}; } catch { return {}; } }
+function appName(a) { const f = appFields(a); return String(f['성함'] || f['성함을 알려주세요.'] || f['이름'] || '').replace(/\s*[(（].*?[)）]/g, '').trim(); }
+// 정규 신청이면 시즌 번호, 아니면 null
+function appSeason(a) { const m = /^시즌 ?(\d+)-member$/.exec(a.season || ''); return m ? +m[1] : null; }
+const memSeasonNo = s => parseInt((String(s.name || '').match(/\d+/) || [0])[0]);
+function appIsMember(a) {
+  const s = membersData.seasons.find(x => memSeasonNo(x) === appSeason(a));
+  return !!s?.members.some(m => m.name === appName(a));
+}
+async function registerApplicant(idx) {
+  const a = _allApplications[idx], name = appName(a), no = appSeason(a);
+  if (!name) return toast('신청서에서 이름을 찾지 못했어요.', true);
+  if (/[<>"'`&\\]/.test(name)) return toast('이름에 쓸 수 없는 기호가 있어요. 신청서를 확인해 주세요.', true);
+  if (!confirm(`${name} 님의 입금을 확인하셨나요?\n확인을 누르면 시즌 ${no} 회원 명단에 추가되고, 활동 페이지에서 이름을 고를 수 있어요.`)) return;
+  try {
+    const fresh = await fetchMembersData(); // 다른 창에서 고친 내용을 덮어쓰지 않게 최신 명단에 더한다
+    let s = fresh.seasons.find(x => memSeasonNo(x) === no);
+    if (!s) {
+      const p = _pgRows.find(x => x.badge === `시즌 ${no}`), prev = fresh.seasons.find(x => memSeasonNo(x) === no - 1);
+      s = { id: 's' + no, name: `시즌 ${no}`, period: '', deposit: prev?.deposit ?? 20000,
+        sessions: (p?.sessions || []).map(x => ({ n: x.n, d: x.d ? x.d.slice(5).replace('-', '/') : '' })), members: [] };
+      fresh.seasons.unshift(s);
+    }
+    if (!s.members.some(m => m.name === name)) {
+      s.members.push({ name, phone: String(appFields(a)['전화번호'] || '').replace(/[^\d-]/g, ''), att: Array(s.sessions.length).fill(''), total: 0, note: `입금 확인 ${new Date().toLocaleDateString('sv')}` });
+      const before = membersData; membersData = fresh;
+      if (!(await saveMembersData(false))) { membersData = before; return toast('등록하지 못했어요. 다시 눌러 주세요.', true); }
+    } else membersData = fresh;
+    toast(`${name} 님을 시즌 ${no} 회원으로 등록했어요.`);
+    currentSeasonIdx = fresh.seasons.indexOf(s); renderMemberTabs(); renderMemberSeason(currentSeasonIdx); loadApplications();
+  } catch (e) { toast('등록하지 못했어요. 다시 눌러 주세요.', true); }
+}
+
 async function moveApplication(idx) {
   const a = _allApplications[idx];
   if (!a) return;
   const fields = (() => { try { return JSON.parse(a.fields); } catch { return {}; } })();
   const name = fields['성함'] || fields['성함을 알려주세요.'] || fields['이름'] || '—';
 
-  const allSeasons = [...new Set(Object.keys(SEASON_LABELS))];
-  const options = allSeasons.filter(s => s !== a.season).map(s => `${SEASON_LABELS[s]} (${s})`).join('\n');
+  const allSeasons = _pgRows.filter(p => /^시즌/.test(p.badge || '')).flatMap(p => [p.badge + '-member', p.badge + '-guest']);
+  const options = allSeasons.filter(s => s !== a.season).map(s => `${seasonLabel(s)} (${s})`).join('\n');
   const input = prompt(`"${name}" 님을 이동할 시즌을 입력하세요.\n\n현재: ${seasonLabel(a.season)}\n\n사용 가능한 시즌:\n${options}\n\n슬러그 또는 라벨을 그대로 입력해도 돼요.`);
   if (!input) return;
 
-  const targetSeason = Object.keys(SEASON_LABELS).find(k => k === input || SEASON_LABELS[k] === input) || input;
+  const targetSeason = allSeasons.find(k => k === input.trim() || seasonLabel(k) === input.trim());
+  if (!targetSeason) return toast('목록에 있는 시즌을 적어 주세요.', true);
 
   const res = await fetch(`${SUPA_URL}/rest/v1/JD_applications?id=eq.${a.id}`, {
     method: 'PATCH',
@@ -2677,12 +2712,12 @@ function showAppDetail(idx) {
   const date = a.submitted_at ? new Date(a.submitted_at).toLocaleString('ko') : '—';
   const rows = Object.entries(fields).map(([k,v]) => `
     <div style="margin-bottom:.85rem;padding-bottom:.85rem;border-bottom:1px solid rgba(100,116,139,.1)">
-      <div style="font-size:.75rem;font-weight:700;color:var(--tl);margin-bottom:.3rem;letter-spacing:.04em;text-transform:uppercase">${k}</div>
-      <div style="font-size:.92rem;color:var(--dk);line-height:1.7">${v||'—'}</div>
+      <div style="font-size:.75rem;font-weight:700;color:var(--tl);margin-bottom:.3rem;letter-spacing:.04em;text-transform:uppercase">${esc(k)}</div>
+      <div style="font-size:.92rem;color:var(--dk);line-height:1.7">${esc(v||'—')}</div>
     </div>`).join('');
   document.getElementById('modal_content').innerHTML = `
     <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:1.5rem">
-      <span class="badge badge-blue">${seasonLabel(a.season)}</span>
+      <span class="badge badge-blue">${esc(seasonLabel(a.season))}</span>
       <span style="font-size:.78rem;color:var(--tl)">${date}</span>
     </div>
     ${rows}`;
@@ -2942,8 +2977,6 @@ function showDetail(type, item) {
 let membersData = null;
 let currentSeasonIdx = 0;
 const MEMBERS_KEY = 'members_v1';
-
-const MD_INIT = {seasons:[]};
 
 function parseAmt(v) {
   if (!v) return 0;
@@ -3808,26 +3841,24 @@ async function deleteBook(id) {
   else { const e = await res.text(); toast('삭제 실패: ' + e, true); }
 }
 
+let _membersLoaded = false; // 불러오기에 실패한 채 저장하면 명단이 지워지므로 막는다
+async function fetchMembersData() {
+  const res = await fetch(`${SUPA_URL}/rest/v1/JD_site_settings?key=eq.${MEMBERS_KEY}&select=value`, {
+    headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }, cache: 'no-store'
+  });
+  const rows = res.ok ? await res.json() : [];
+  if (!rows[0]?.value) throw new Error('회원 명단을 불러오지 못했어요');
+  return JSON.parse(rows[0].value);
+}
 async function initMembers() {
-  try {
-    const res = await fetch(`${SUPA_URL}/rest/v1/JD_site_settings?key=eq.${MEMBERS_KEY}&select=value`, {
-      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
-    });
-    const rows = await res.json();
-    if (rows && rows.length && rows[0].value) {
-      membersData = JSON.parse(rows[0].value);
-    } else {
-      membersData = JSON.parse(JSON.stringify(MD_INIT));
-      await saveMembersData(false);
-    }
-  } catch(e) {
-    membersData = JSON.parse(JSON.stringify(MD_INIT));
-  }
+  try { membersData = await fetchMembersData(); _membersLoaded = true; }
+  catch (e) { membersData = { seasons: [] }; _membersLoaded = false; toast('회원 명단을 불러오지 못했어요. 새로고침해 주세요.', true); return; }
   renderMemberTabs();
   renderMemberSeason(0);
 }
 
 async function saveMembersData(showMsg=true) {
+  if (!_membersLoaded) { toast('명단을 불러오지 못해 저장하지 않았어요. 새로고침해 주세요.', true); return false; }
   const res = await fetch(`${SUPA_URL}/rest/v1/JD_site_settings`, {
     method: 'POST',
     headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY,
@@ -3835,6 +3866,7 @@ async function saveMembersData(showMsg=true) {
     body: JSON.stringify({ key: MEMBERS_KEY, value: JSON.stringify(membersData), updated_at: new Date().toISOString() })
   });
   if (showMsg) res.ok ? toast('저장됐어요!') : toast('저장 실패', true);
+  return res.ok;
 }
 
 function renderMemberTabs() {
