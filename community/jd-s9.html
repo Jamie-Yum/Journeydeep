@@ -890,24 +890,31 @@ async function saveGoal(){
   const btn=document.getElementById('goalSaveBtn');
   btn.disabled=true; btn.textContent='저장 중…';
 
-  const res=await fetch(`${SU}/rest/v1/JD_site_settings?key=eq.s9_goals&select=value`,{headers:H});
-  const rows=await res.json();
+  const rows=await fetch(`${SU}/rest/v1/JD_site_settings?key=eq.s9_goals&select=value`,{headers:H,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  if(!rows){
+    btn.disabled=false; btn.textContent='저장';
+    alert('저장하지 못했어요. 쓰신 글은 그대로 남아 있으니 잠시 후 다시 눌러 주세요.');
+    return;
+  }
   const current=rows[0]?JSON.parse(rows[0].value):{};
   current[_me]={season, monthly};
-  _goals=current;
 
+  let ok;
   if(rows[0]){
-    await fetch(`${SU}/rest/v1/JD_site_settings?key=eq.s9_goals`,{
+    ok=await saveOrWarn(`${SU}/rest/v1/JD_site_settings?key=eq.s9_goals`,{
       method:'PATCH',headers:{...H,'Prefer':'return=minimal'},
       body:JSON.stringify({value:JSON.stringify(current)})
     });
   } else {
-    await fetch(`${SU}/rest/v1/JD_site_settings`,{
+    ok=await saveOrWarn(`${SU}/rest/v1/JD_site_settings`,{
       method:'POST',headers:{...H,'Prefer':'return=minimal'},
       body:JSON.stringify({key:'s9_goals',value:JSON.stringify(current)})
     });
   }
-  btn.disabled=false; btn.textContent='저장됐어요 ✓';
+  btn.disabled=false;
+  if(!ok){btn.textContent='저장';return;}
+  _goals=current;
+  btn.textContent='저장됐어요 ✓';
   setTimeout(()=>{btn.textContent='저장';},2000);
 }
 
@@ -1103,18 +1110,30 @@ function parseQ(content){
   return{text:content,format:'open'};
 }
 
+// 실패하면 입력한 글을 남겨 두고 알린다
+async function saveOrWarn(url,opts){
+  try{
+    const r=await fetch(url,opts);
+    if(r.ok)return true;
+    console.error('저장 실패',r.status,await r.text());
+  }catch(e){console.error('저장 실패',e);}
+  alert('저장하지 못했어요. 쓰신 글은 그대로 남아 있으니 잠시 후 다시 눌러 주세요.');
+  return false;
+}
+
 async function postMessage(){
   if(!_me)return;
   const txt=document.getElementById('qInput').value.trim();
   if(!txt)return;
   const btn=document.querySelector('#qBox .btn-post');
   btn.disabled=true;btn.textContent='올리는 중…';
-  await fetch(`${SU}/rest/v1/JD_session_messages`,{
+  const ok=await saveOrWarn(`${SU}/rest/v1/JD_session_messages`,{
     method:'POST',headers:{...H,'Prefer':'return=minimal'},
     body:JSON.stringify({season:SEASON,session_n:_curN,type:_qType,author:_me,content:JSON.stringify({text:txt,format:_qFmt})})
   });
-  document.getElementById('qInput').value='';
   btn.disabled=false;btn.textContent='올리기';
+  if(!ok)return;
+  document.getElementById('qInput').value='';
   loadMessages();
 }
 
@@ -1125,15 +1144,16 @@ async function postReflection(){
   if(!q2)return;
   const btn=document.querySelector('#refl-form-wrap .btn-post');
   btn.disabled=true;btn.textContent='올리는 중…';
-  await fetch(`${SU}/rest/v1/JD_reflections`,{
+  const ok=await saveOrWarn(`${SU}/rest/v1/JD_reflections`,{
     method:'POST',headers:{...H,'Prefer':'return=minimal'},
     body:JSON.stringify({
       name:_me,session:SEASON+' '+_curN+'회차',
       q2_label:'모임 후 — 오늘의 배움',q2_answer:q2,
     })
   });
-  document.getElementById('refl_q2').value='';
   btn.disabled=false;btn.textContent='성찰 올리기';
+  if(!ok)return;
+  document.getElementById('refl_q2').value='';
   loadReflections();
 }
 
@@ -1291,11 +1311,13 @@ async function saveMood(id){
   const existing=await fetch(`${SU}/rest/v1/JD_session_messages?season=eq.${encodeURIComponent(SEASON)}&session_n=eq.${_curN}&type=eq.mood&author=eq.${encodeURIComponent(_me)}&select=id`,{headers:H});
   const rows=await existing.json();
   const payload={season:SEASON,session_n:_curN,type:'mood',author:_me,content:JSON.stringify({id,label:m.label,color:m.color})};
+  let ok;
   if(rows.length){
-    await fetch(`${SU}/rest/v1/JD_session_messages?id=eq.${rows[0].id}`,{method:'PATCH',headers:{...H,'Prefer':'return=minimal'},body:JSON.stringify(payload)});
+    ok=await saveOrWarn(`${SU}/rest/v1/JD_session_messages?id=eq.${rows[0].id}`,{method:'PATCH',headers:{...H,'Prefer':'return=minimal'},body:JSON.stringify(payload)});
   } else {
-    await fetch(`${SU}/rest/v1/JD_session_messages`,{method:'POST',headers:{...H,'Prefer':'return=minimal'},body:JSON.stringify(payload)});
+    ok=await saveOrWarn(`${SU}/rest/v1/JD_session_messages`,{method:'POST',headers:{...H,'Prefer':'return=minimal'},body:JSON.stringify(payload)});
   }
+  if(!ok){if(btn){btn.disabled=false;btn.textContent='지금 내 기분으로 등록';}return;}
   if(btn){btn.textContent='✓ 등록됐어요';btn.classList.add('saved');btn.style.color='#fff';btn.disabled=false;}
   loadMoods();
 }
