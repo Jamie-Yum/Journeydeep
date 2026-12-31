@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>라이브 모임 — 조니딥</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="live.css?v=1">
+<style>
+body{display:flex;flex-direction:column}
+header{display:flex;gap:1rem;padding:.8rem 1.1rem;background:var(--dk);color:#fff;font-size:.9rem}header b{flex:1}
+main{flex:1;min-height:0;overflow:auto;background:var(--wh);position:relative}
+.box{max-width:24rem;margin:0 auto;padding:16vh 1.2rem 2rem;display:flex;flex-direction:column;gap:.9rem;text-align:center}
+.box h1{font-size:1.5rem;margin:0}.box p{margin:0;color:var(--tl);line-height:1.6}#cIn{font-size:1.9rem;text-align:center;letter-spacing:.3em}
+footer{padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom));display:flex;gap:.6rem;border-top:1px solid var(--bd)}footer button{flex:1}
+dialog{border:0;border-radius:14px;width:min(30rem,calc(100% - 2rem));padding:1.3rem}dialog::backdrop{background:rgba(26,26,46,.55)}
+dialog form{display:flex;flex-direction:column;gap:.7rem}dialog h2{margin:0;font-size:1.15rem}dialog textarea{height:7rem;resize:none}dialog .r{display:flex;justify-content:flex-end;gap:.5rem}
+#qShow{position:absolute;left:5%;right:5%;bottom:5%;background:var(--dk);color:#fff;border-radius:14px;padding:1.2em 1.5em;font-size:var(--fs,1rem)}#qShow p{margin:0;font-size:1.35em;font-weight:700;line-height:1.45;white-space:pre-wrap}#qShow span{opacity:.75}
+.screen header,.screen footer{display:none}.screen{--fs:min(2vw,3.4vh)}
+#join{position:absolute;inset:0;background:var(--wh);display:flex;align-items:center;justify-content:center;gap:6vw;font-size:var(--fs)}
+#join img,#join canvas{width:46vh;height:46vh}#join b{display:block;font-size:5.5em;letter-spacing:.1em;font-variant-numeric:tabular-nums}
+#pg{display:none}.screen #pg{display:block;position:absolute;right:2.5vw;bottom:2.5vh;color:var(--tl);font-size:calc(var(--fs)*.75)}
+</style></head><body>
+<header><b id="ti">조니딥 라이브</b><span id="pos"></span></header>
+<main><div id="st" style="height:100%"></div><div id="pg"></div>
+<div id="join" hidden><div id="jq"></div><div>휴대폰으로 함께해요<b id="jc"></b><span id="ju"></span></div></div>
+<div id="qShow" hidden><p></p><span></span></div></main>
+<footer id="ft" hidden><button class="pri" id="askB">질문하기</button></footer>
+<dialog id="dlg"><form method="dialog"><h2>질문하기</h2><textarea id="qT" maxlength="300" aria-label="질문" placeholder="궁금한 점이나 나누고 싶은 이야기"></textarea><input id="qN" maxlength="20" aria-label="이름" placeholder="이름 (비워도 돼요)"><div class="err" id="qE" role="alert"></div><div class="r"><button value="x">닫기</button><button class="pri" id="qGo" type="button">보내기</button></div></form></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="live.js?v=1"></script>
+<script>
+const $ = id => document.getElementById(id), P = new URLSearchParams(location.search), screenMode = P.get('screen') === '1';
+let code = P.get('c') || '', key = '', miss = 0;
+if (screenMode) { document.body.classList.add('screen'); $('st').dataset.fit = ''; addEventListener('resize', () => { key = ''; poll(); }); }
+function box(h, p) { $('st').innerHTML = `<div class="box"><h1>${h}</h1><p>${p || ''}</p></div>`; $('ft').hidden = true; $('qShow').hidden = true; $('pos').textContent = ''; }
+function askCode(msg) {
+  code = ''; key = ''; $('ft').hidden = true; $('pos').textContent = '';
+  $('st').innerHTML = `<form class="box"><h1>참여 코드</h1><p>앞 화면에 보이는 네 자리 숫자를 적어 주세요.</p><input id="cIn" inputmode="numeric" maxlength="4" aria-label="참여 코드"><div class="err" role="alert">${LV.esc(msg)}</div><button class="pri">들어가기</button></form>`;
+  $('st').querySelector('form').onsubmit = e => { e.preventDefault(); const v = $('cIn').value.trim(); if (!/^\d{4}$/.test(v)) return askCode('숫자 네 자리를 적어 주세요.'); code = v; history.replaceState(null, '', '?c=' + v); poll(); };
+}
+function render(s) {
+  $('ti').textContent = s.title || '조니딥 라이브';
+  const k = !s.on ? 'off' : s.idx + '|' + s.at + '|' + JSON.stringify(s.slide) + JSON.stringify(s.q);
+  if (k === key) return; key = k;
+  if (!s.on) return box('잠시 쉬는 중이에요', '진행자가 시작하면 화면이 자동으로 바뀝니다.');
+  $('ft').hidden = screenMode; $('pos').textContent = $('pg').textContent = `${s.idx + 1} / ${s.total}`;
+  LV.draw($('st'), s.slide, new Date(s.at).getTime() + Date.now() - new Date(s.now).getTime());
+  $('qShow').hidden = !s.q; if (s.q) { $('qShow').querySelector('p').textContent = s.q.body; $('qShow').querySelector('span').textContent = s.q.name; }
+}
+async function poll() {
+  if (!code) return;
+  const c = code;
+  try { const s = await LV.rpc('jd_live_state', { p_code: c }); miss = 0; if (c !== code) return; s ? render(s) : askCode('없는 코드예요. 앞 화면의 숫자를 다시 확인해 주세요.'); }
+  catch (e) { if (++miss === 4 && !key) box('연결이 불안정해요', '자동으로 다시 시도하고 있어요.'); }
+}
+$('askB').onclick = () => { $('qE').textContent = ''; $('qN').value = localStorage.getItem('jd_member') || ''; $('dlg').showModal(); };
+$('qGo').onclick = async () => {
+  const b = $('qT').value.trim(); if (!b) return $('qE').textContent = '질문을 적어 주세요.';
+  $('qGo').disabled = true;
+  try { await LV.rpc('jd_live_ask', { p_code: code, p_body: b, p_name: $('qN').value.trim() }); $('qT').value = ''; $('dlg').close(); $('askB').textContent = '질문을 보냈어요'; setTimeout(() => $('askB').textContent = '질문하기', 2500); }
+  catch (e) { $('qE').textContent = '보내지 못했어요. 글은 남아 있으니 다시 눌러 주세요.'; }
+  $('qGo').disabled = false;
+};
+if (screenMode) {
+  const ch = new BroadcastChannel('jd-live-' + code);
+  LV.qr($('jq'), LV.joinUrl(code)); $('jc').textContent = code; $('ju').textContent = LV.joinUrl('').replace(/^https?:\/\/|\?c=$/g, '');
+  ch.onmessage = e => { if (e.data.t === 'poll') poll(); if (e.data.t === 'join') $('join').hidden = !e.data.on; };
+  ch.postMessage({ t: 'hello' });
+  addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen?.(); else if (/^(Arrow|Page| $|q$|Q$)/.test(e.key)) { e.preventDefault(); ch.postMessage({ t: 'key', k: e.key }); } });
+  addEventListener('dblclick', () => document.documentElement.requestFullscreen?.());
+}
+if (/^\d{4}$/.test(code)) poll(); else askCode('');
+setInterval(() => { if (!document.hidden || screenMode) poll(); }, 2000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+</script></body></html>

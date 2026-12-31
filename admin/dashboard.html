@@ -758,7 +758,8 @@ tbody tr:hover td{background:var(--bg)}
             <span style="font-size:.64rem;font-weight:700;color:rgba(160,123,255,.5);min-width:1.6rem">④</span>
             <span style="font-size:.78rem;font-weight:700;color:#A07BFF">발제문</span>
             <span style="font-size:.72rem;color:var(--tl);margin-left:.25rem">H3 버튼으로 슬라이드 구분 · 질문 버튼으로 질문 슬라이드 삽입</span>
-            <button class="btn btn-ghost btn-sm" onclick="previewSlideshow()" style="margin-left:auto;font-size:.74rem;padding:.2rem .65rem;color:#A07BFF;border-color:rgba(160,123,255,.3)">🎞 슬라이드 미리보기</button>
+            <button class="btn btn-primary btn-sm" onclick="openLive()" style="margin-left:auto;font-size:.74rem;padding:.2rem .65rem">라이브로 진행</button>
+            <button class="btn btn-ghost btn-sm" onclick="previewSlideshow()" style="font-size:.74rem;padding:.2rem .65rem;color:#A07BFF;border-color:rgba(160,123,255,.3)">🎞 슬라이드 미리보기</button>
           </div>
           <div id="tb-proposal" style="display:flex;gap:.25rem;flex-wrap:wrap;padding:.4rem .6rem;background:var(--bg);border-bottom:1px solid var(--bd)"></div>
           <div id="s9proposal-editor" contenteditable="true" data-placeholder="발제문 및 활동 내용을 입력해주세요."
@@ -1535,7 +1536,26 @@ async function loadS9Sessions() {
   const sessions = progs[0].sessions || [];
   list.dataset.sessions = JSON.stringify(sessions);
   list.dataset.books = JSON.stringify(books);
+  await loadS9Missing(sessions, books);
   renderS9Sessions(sessions, books);
+}
+
+// 날짜가 지난 회차에서 아직 채우지 않은 것 (회차 이름 → 목록)
+let _s9Missing = {};
+async function loadS9Missing(sessions, books) {
+  _s9Missing = {};
+  const H = {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY}, q = encodeURIComponent(_opSeason), today = new Date().toISOString().slice(0,10);
+  try {
+    const get = async u => { const r = await fetch(`${SUPA_URL}/rest/v1/${u}`, {headers:H, cache:'no-store'}); if (!r.ok) throw new Error(r.status); return r.json(); };
+    const [msgs, photos] = await Promise.all([
+      get(`JD_session_messages?season=eq.${q}&type=in.(proposal,archive)&select=session_n,type`),
+      get(`JD_gallery?season=eq.${q}&select=session`)]);
+    sessions.forEach((s, i) => {
+      if (!s.d || s.d >= today) return;
+      const has = t => msgs.some(m => m.type === t && (String(m.session_n) === String(i + 1) || m.session_n === s.n));
+      _s9Missing[s.n] = [!books.some(b => b.session === s.n) && '책', !has('proposal') && '발제문', !has('archive') && '모임 기록', !photos.some(p => p.session === s.n) && '사진'].filter(Boolean);
+    });
+  } catch (e) { console.error('빠진 항목 확인 실패', e); }
 }
 
 function swToggle(sessionLabel, field, isOn) {
@@ -1571,6 +1591,7 @@ function renderS9Sessions(sessions, books) {
       </div>
       <div style="font-size:.8rem;padding-right:.5rem;display:flex;flex-direction:column;gap:.15rem">
         ${bks.length ? bks.map(b => `<div style="color:var(--dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${b.title||''}">${b.title}${b.author?`<span style="color:var(--tl);font-size:.72rem"> · ${b.author}</span>`:''}</div>`).join('') : `<span style="color:var(--tl)">—</span>`}
+        ${_s9Missing[s.n]?.length ? `<div style="color:#b45309;font-size:.72rem">아직 없음: ${_s9Missing[s.n].join(', ')}</div>` : ''}
       </div>
       <div style="display:flex;justify-content:center">${swToggle(s.n,'visible',lk.visible!==false)}</div>
       <div style="display:flex;justify-content:center">${swToggle(s.n,'question',lk.question)}</div>
@@ -1917,6 +1938,10 @@ async function deleteS9Question(id) {
   const H = {'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY};
   await fetch(`${SUPA_URL}/rest/v1/JD_session_messages?id=eq.${id}`, {method:'DELETE', headers:H});
   loadS9Questions();
+}
+function openLive() {
+  if (!_s9SelSession) { alert('회차를 먼저 선택하세요.'); return; }
+  window.open(`../live/host.html?season=${encodeURIComponent(_opSeason)}&n=${_s9SelSession.n}`, '_blank');
 }
 function previewSlideshow() {
   if (!_s9SelSession) { alert('회차를 먼저 선택하세요.'); return; }

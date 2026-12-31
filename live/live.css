@@ -1,0 +1,16 @@
+:root{--bg:#F5F5F1;--wh:#fff;--ac:#2D6BE4;--dk:#1A1A2E;--ts:#3A3A5C;--tl:#6A6A8D;--bd:rgba(120,120,160,.25);--red:#c62f2f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--dk);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:1px solid var(--bd);background:var(--wh);border-radius:10px;padding:.6rem 1rem;font-weight:600;cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid rgba(45,107,228,.45);outline-offset:2px}
+input,textarea,select{border:1px solid var(--bd);background:var(--wh);border-radius:10px;padding:.65rem .8rem}
+.err{color:var(--red);font-size:.88rem;min-height:1.3em}
+.slide{display:flex;flex-direction:column;justify-content:center;gap:1.1em;height:100%;padding:7%;font-size:var(--fs,1rem)}
+.slide>*{flex-shrink:0}.slide .sec{color:var(--ac);font-weight:700;font-size:.95em}
+.slide .txt{font-size:1.75em;font-weight:700;line-height:1.45;white-space:pre-wrap}
+.slide.long .txt{font-size:1.25em;font-weight:600}
+.slide.cover .txt{font-size:2.4em;line-height:1.25}
+.slide .big{font-size:6em;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.slide>img{flex-shrink:1}.slide img{max-width:100%;max-height:100%;min-height:0;object-fit:contain}

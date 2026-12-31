@@ -58,6 +58,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;o
 #glLightboxClose:hover{opacity:1}
 #glLightboxCaption{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.75);font-size:.9rem;max-width:600px;text-align:center;padding:.5rem 1rem;background:rgba(0,0,0,.4);border-radius:4px}
 @media(max-width:900px){.nav{padding:0 1.5rem}.mobile-toggle{display:flex}.nav-links{display:none;position:fixed;top:68px;left:0;right:0;background:rgba(15,23,42,.97);backdrop-filter:blur(20px);flex-direction:column;padding:2rem;gap:.5rem}.nav-links.open{display:flex}.nav-li{border-bottom:1px solid rgba(255,255,255,.08);padding:0}.nav-link-item{display:block;font-size:1rem;font-weight:600;color:rgba(255,255,255,.9);padding:.65rem 0;letter-spacing:.01em;text-decoration:none;transition:color .2s;width:100%}.nav-link-item:hover{color:var(--ac)}.nav-dropdown{display:none}.nav-li.open .nav-dropdown{display:block;position:static;opacity:1;visibility:visible;transform:none;background:rgba(37,99,235,.05);border:1px solid rgba(37,99,235,.1);border-radius:0;padding:.4rem;margin-top:.3rem;min-width:unset;box-shadow:none}.nav-li.has-dropdown>.nav-link-item::after{content:'▾';margin-left:.35rem;font-size:.65rem;opacity:.6;transition:transform .2s}.nav-li.has-dropdown.open>.nav-link-item::after{transform:rotate(180deg)}.nav-cta-btn{display:none!important}}
+.gl-group{grid-column:1/-1;column-span:all;margin:1.75rem 0 .75rem;font-size:1.15rem;font-weight:700;color:#0F172A}.gl-group span{margin-left:.6rem;font-size:.85rem;font-weight:500;color:#64748B}
 </style><script src="../season.js?v=1"></script>
 </head><body>
 <nav class="nav" id="nav">
@@ -145,19 +146,23 @@ function closeLightbox(){document.getElementById('glLightbox').classList.remove(
 document.getElementById('glLightbox').addEventListener('click',function(e){if(e.target===this)closeLightbox();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLightbox();});
 
+var _dates={};
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+// 시즌·회차별로 묶고 모임 날짜를 함께 보여 준다
 function renderGrid(photos){
   var grid=document.getElementById('glGrid');
   if(!photos.length){grid.innerHTML='<p style="text-align:center;padding:4rem;color:#999">사진이 없습니다.</p>';return;}
-  grid.innerHTML=photos.map(function(p){
-    var season=p.season||'';
-    var tag=season?'<div class="gl-season-tag">'+season+'</div>':'';
-    return '<div class="gl-item" onclick="openLightbox(\''+p.image_url.replace(/'/g,"\\'")+'\',' +
-      '\''+((p.caption||'').replace(/'/g,"\\'"))+'\')">'
-      +'<img src="'+p.image_url+'" alt="'+(p.caption||'')+'" loading="lazy">'
-      +'<div class="gl-overlay"></div>'
-      +(p.caption?'<div class="gl-caption">'+p.caption+'</div>':'')
-      +tag
-      +'</div>';
+  var num=function(t){return parseInt((String(t||'').match(/\d+/)||[0])[0]);};
+  var groups={};
+  photos.forEach(function(p){var k=(p.season||'')+'|'+(p.session||'');(groups[k]=groups[k]||[]).push(p);});
+  grid.innerHTML=Object.keys(groups).sort(function(a,b){
+    a=a.split('|');b=b.split('|');return num(b[0])-num(a[0])||num(b[1])-num(a[1]);
+  }).map(function(k){
+    var g=groups[k],d=_dates[k],head=[g[0].season,g[0].session].filter(Boolean).join(' ')||'그 밖의 순간들';
+    return '<h2 class="gl-group">'+esc(head)+'<span>'+(d?d.replace(/-/g,'.')+' · ':'')+g.length+'장</span></h2>'
+      +g.map(function(p){var i=_allPhotos.indexOf(p);
+        return '<div class="gl-item" onclick="openLightbox(_allPhotos['+i+'].image_url,_allPhotos['+i+'].caption)"><img src="'+esc(p.image_url)+'" alt="'+esc(p.caption||head)+'" loading="lazy"><div class="gl-overlay"></div>'
+          +(p.caption?'<div class="gl-caption">'+esc(p.caption)+'</div>':'')+'</div>';}).join('');
   }).join('');
 }
 
@@ -183,9 +188,14 @@ function buildTabs(photos){
   }).join('');
 }
 
-fetch(SU+'/rest/v1/JD_gallery?select=image_url,caption,season,sort_order&visible=eq.true&order=sort_order.asc,created_at.asc',
+fetch(SU+'/rest/v1/JD_gallery?select=image_url,caption,season,session,sort_order&visible=eq.true&order=sort_order.asc,created_at.asc',
   {headers:{'apikey':SK,'Authorization':'Bearer '+SK}})
 .then(function(r){return r.json();})
+.then(function(photos){
+  return fetch(SU+'/rest/v1/JD_programs?select=badge,sessions',{headers:{'apikey':SK,'Authorization':'Bearer '+SK}}).then(function(r){return r.json();}).then(function(ps){
+    ps.forEach(function(p){(p.sessions||[]).forEach(function(s){if(s.d)_dates[p.badge+'|'+s.n]=s.d;});});
+  }).catch(function(){}).then(function(){return photos;});
+})
 .then(function(photos){
   if(!Array.isArray(photos)||!photos.length){
     document.getElementById('glCount').textContent='아직 공개된 사진이 없습니다.';
