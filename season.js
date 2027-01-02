@@ -10,6 +10,7 @@ window.JD = (() => {
   const season = get(filter).then(p => p || (asked ? get('is_current=eq.true') : null)).catch(() => null);
 
   const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const dow = d => '일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()] || '';
   // open: 첫 모임 전(모집) / running: 진행 중 / ended: 마지막 모임이 지남
   function phase(p) {
     const s = p.sessions || [], ds = s.map(x => x.d).filter(Boolean).sort();
@@ -45,5 +46,5 @@ window.JD = (() => {
     });
     if (/시즌\s?\d+/.test(document.title)) document.title = swap(document.title);
   });
-  return { season, phase, period, today };
+  return { season, phase, period, today, dow };
 })();
